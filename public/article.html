@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La physique du passage — Julien Maldonato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@300;400;500&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+  :root {
+    --deloitte-green: #86BC25;
+    --deloitte-green-dark: #26890D;
+    --deloitte-green-deep: #046A38;
+    --ink: #0A0A0A;
+    --ink-soft: #1A1A1A;
+    --paper: #FAFAF7;
+    --paper-warm: #F2F0E9;
+    --line: rgba(10, 10, 10, 0.12);
+    --line-soft: rgba(10, 10, 10, 0.06);
+    --muted: rgba(10, 10, 10, 0.55);
+    --accent-warm: #D4A574;
+    --accent-cool: #2D5F8A;
+    --accent-rust: #B04A2E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter Tight', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.65;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Reading progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: var(--deloitte-green);
+    z-index: 200;
+    transition: width 0.1s ease-out;
+    width: 0;
+    box-shadow: 0 0 10px rgba(134, 188, 37, 0.6);
+  }
+
+  /* ========== NAVIGATION ========== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(250, 250, 247, 0.82);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .logo-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--deloitte-green);
+    border-radius: 50%;
+    display: inline-block;
+    transform: translateY(-2px);
+  }
+
+  .logo-suffix {
+    color: var(--muted);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+
+  .nav-back {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: color 0.3s;
+  }
+
+  .nav-back:hover { color: var(--deloitte-green-deep); }
+
+  .nav-back::before {
+    content: '←';
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+  }
+
+  /* ========== HEADER ========== */
+  header.article-header {
+    padding: 10rem 3rem 6rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--deloitte-green-deep);
+    margin-bottom: 2.5rem;
+  }
+
+  .kicker::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--deloitte-green);
+  }
+
+  h1.article-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 0.96;
+    letter-spacing: -0.038em;
+    margin-bottom: 2rem;
+    max-width: 18ch;
+  }
+
+  h1.article-title em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--deloitte-green-deep);
+  }
+
+  h1.article-title .underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  h1.article-title .underline::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: 0.08em;
+    width: 100%;
+    height: 0.35em;
+    background: var(--deloitte-green);
+    opacity: 0.22;
+    z-index: -1;
+  }
+
+  .deck {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    line-height: 1.45;
+    color: var(--ink-soft);
+    max-width: 55ch;
+    margin-bottom: 3rem;
+    letter-spacing: -0.01em;
+  }
+
+  .byline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .byline-left {
+    display: flex;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .author {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+  }
+
+  .author-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .author-name {
+    font-weight: 500;
+  }
+
+  .byline-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ========== ARTICLE BODY ========== */
+  article {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .lede {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+    margin-bottom: 3rem;
+    color: var(--ink);
+  }
+
+  .lede::first-letter {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    float: left;
+    font-size: 5.5rem;
+    line-height: 0.85;
+    margin: 0.1em 0.15em 0 -0.05em;
+    color: var(--deloitte-green-deep);
+  }
+
+  article p {
+    font-size: 1.08rem;
+    line-height: 1.75;
+    margin-bottom: 1.6rem;
+    color: var(--ink-soft);
+  }
+
+  article p strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  article p em {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+  }
+
+  article a {
+    color: var(--deloitte-green-deep);
+    text-decoration: none;
+    border-bottom: 1px solid var(--deloitte-green);
+    transition: background 0.3s;
+  }
+
+  article a:hover { background: rgba(134, 188, 37, 0.12); }
+
+  /* Section headings */
+  h2.section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin: 4.5rem 0 1.5rem;
+    position: relative;
+  }
+
+  h2.section-title em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--deloitte-green-deep);
+  }
+
+  h2.section-title .num {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--deloitte-green);
+    margin-bottom: 1rem;
+    font-weight: 400;
+  }
+
+  h3.subsection {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 1.35rem;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin: 2.5rem 0 1rem;
+    color: var(--ink);
+  }
+
+  /* Pull quotes */
+  blockquote {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 1.85rem;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 3rem -3rem;
+    padding: 2rem 3rem;
+    position: relative;
+    border-left: 2px solid var(--deloitte-green);
+  }
+
+  blockquote::before {
+    content: '"';
+    position: absolute;
+    top: -0.3em;
+    left: 0.4em;
+    font-size: 5rem;
+    color: var(--deloitte-green);
+    opacity: 0.25;
+    font-family: 'Fraunces', serif;
+    font-style: normal;
+  }
+
+  blockquote cite {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-style: normal;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 1.2rem;
+    padding-left: 0;
+  }
+
+  blockquote cite::before {
+    content: '— ';
+  }
+
+  /* Key concept callouts */
+  .concept-box {
+    background: var(--paper-warm);
+    border-left: 2px solid var(--deloitte-green);
+    padding: 1.8rem 2rem;
+    margin: 2.5rem 0;
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  .concept-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--deloitte-green-deep);
+    margin-bottom: 0.8rem;
+  }
+
+  .concept-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 1.15rem;
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.01em;
+  }
+
+  /* Numbers/stats callout */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin: 3rem 0;
+    padding: 2rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stat {
+    text-align: left;
+  }
+
+  .stat-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--deloitte-green-deep);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ========== INTERACTIVE DIAGRAM (Carnot cycle) ========== */
+  .carnot-section {
+    margin: 4rem 0;
+    padding: 0;
+    max-width: none;
+    width: calc(100% + 6rem);
+    margin-left: -3rem;
+    margin-right: -3rem;
+  }
+
+  .carnot-frame {
+    background: linear-gradient(135deg, var(--ink) 0%, #0F1410 100%);
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.08),
+      0 30px 80px rgba(0,0,0,0.25),
+      0 50px 140px rgba(4, 106, 56, 0.12);
+  }
+
+  .carnot-frame::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      var(--deloitte-green) 20%,
+      var(--deloitte-green) 80%,
+      transparent 100%);
+  }
+
+  .carnot-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+  }
+
+  .carnot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.2rem;
+    padding: 0 0.5rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .carnot-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    color: var(--paper);
+    letter-spacing: -0.01em;
+  }
+
+  .carnot-title em {
+    color: var(--deloitte-green);
+    font-style: italic;
+  }
+
+  .carnot-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(250, 250, 247, 0.5);
+    margin-top: 0.3rem;
+  }
+
+  .carnot-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--deloitte-green);
+    letter-spacing: 0.15em;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgba(134, 188, 37, 0.3);
+  }
+
+  #carnot-chart {
+    position: relative;
+    z-index: 2;
+  }
+
+  .cycle-path {
+    fill: none;
+    stroke: var(--deloitte-green);
+    stroke-width: 2;
+    filter: drop-shadow(0 0 6px rgba(134, 188, 37, 0.4));
+  }
+
+  .cycle-isotherm {
+    fill: none;
+    stroke: rgba(250, 250, 247, 0.15);
+    stroke-width: 1;
+    stroke-dasharray: 3,3;
+  }
+
+  .phase-label-carnot {
+    fill: var(--paper);
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 500;
+    font-style: italic;
+  }
+
+  .phase-sublabel {
+    fill: rgba(250, 250, 247, 0.55);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .cycle-arrow {
+    fill: var(--deloitte-green);
+    filter: drop-shadow(0 0 4px rgba(134, 188, 37, 0.6));
+  }
+
+  .cycle-dot {
+    fill: var(--paper);
+    stroke: var(--deloitte-green);
+    stroke-width: 2;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .cycle-dot:hover { fill: var(--deloitte-green); r: 7; }
+
+  .carnot-axis path,
+  .carnot-axis line {
+    stroke: rgba(250, 250, 247, 0.2);
+  }
+
+  .carnot-axis text {
+    fill: rgba(250, 250, 247, 0.6);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+  }
+
+  .carnot-axis-label {
+    fill: rgba(250, 250, 247, 0.85);
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  .critical-region {
+    fill: url(#criticalGradient);
+    opacity: 0.4;
+  }
+
+  .critical-label {
+    fill: var(--accent-warm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .carnot-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 1rem 0.5rem 0;
+    border-top: 1px solid rgba(250, 250, 247, 0.08);
+    position: relative;
+    z-index: 2;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: rgba(250, 250, 247, 0.55);
+    letter-spacing: 0.06em;
+  }
+
+  .carnot-footer em {
+    color: var(--deloitte-green);
+    font-style: normal;
+  }
+
+  .cycle-phase-tooltip {
+    position: absolute;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 0.8rem 1.1rem;
+    border-left: 2px solid var(--deloitte-green);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    max-width: 260px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+    z-index: 20;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  }
+
+  .cycle-phase-tooltip.active { opacity: 1; }
+
+  .cycle-phase-tooltip-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+  }
+
+  /* Caption under figures */
+  .caption {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 55ch;
+    margin: 1.5rem auto 0;
+    text-align: center;
+  }
+
+  .caption strong {
+    color: var(--ink);
+    font-style: normal;
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--deloitte-green-deep);
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 4rem 0;
+    gap: 1rem;
+  }
+
+  .divider-line {
+    height: 1px;
+    background: var(--line);
+    flex: 1;
+    max-width: 120px;
+  }
+
+  .divider-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--deloitte-green);
+    border-radius: 50%;
+  }
+
+  /* ========== CODA / ENDING ========== */
+  .coda {
+    background: var(--paper-warm);
+    padding: 6rem 3rem;
+    margin-top: 6rem;
+    text-align: center;
+    position: relative;
+    border-top: 1px solid var(--line);
+  }
+
+  .coda::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: var(--deloitte-green);
+  }
+
+  .coda-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--deloitte-green-deep);
+    margin-bottom: 1.5rem;
+  }
+
+  .coda-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    max-width: 28ch;
+    margin: 0 auto 2rem;
+  }
+
+  .coda-title em {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--deloitte-green-deep);
+  }
+
+  .coda-signature {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin-top: 2.5rem;
+  }
+
+  /* Article footer / references */
+  .article-footer {
+    max-width: 720px;
+    margin: 4rem auto 0;
+    padding: 3rem 2rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .article-footer h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+
+  .refs {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .refs p { margin-bottom: 0.6rem; font-size: 0.85rem; }
+
+  /* ========== FOOTER ========== */
+  footer {
+    padding: 3rem;
+    background: var(--ink);
+    color: rgba(250, 250, 247, 0.6);
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4rem;
+  }
+
+  footer .signature {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--paper);
+  }
+
+  footer .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    nav { padding: 1rem 1.5rem; }
+    header.article-header { padding: 7rem 1.5rem 4rem; }
+    article { padding: 0 1.5rem; }
+    .carnot-section {
+      width: calc(100% + 3rem);
+      margin-left: -1.5rem;
+      margin-right: -1.5rem;
+    }
+    .carnot-frame { padding: 1.5rem 1rem 1rem; }
+    blockquote {
+      margin: 2rem -1.5rem;
+      padding: 1.5rem 1.5rem;
+      font-size: 1.45rem;
+    }
+    .stat-row {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .coda { padding: 4rem 1.5rem; }
+    footer {
+      flex-direction: column;
+      gap: 1rem;
+      text-align: center;
+      padding: 2rem 1.5rem;
+    }
+    .byline {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<nav>
+  <a href="index.html" class="logo">
+    <span class="logo-dot"></span>
+    <span>Maldonato</span>
+    <span class="logo-suffix">Julien</span>
+  </a>
+  <a href="index.html" class="nav-back">Retour</a>
+</nav>
+
+<header class="article-header">
+  <div class="kicker">Essai &nbsp;/&nbsp; Thermodynamique &nbsp;/&nbsp; Civilisation</div>
+  <h1 class="article-title">
+    La physique<br>
+    du <em>passage</em>.
+  </h1>
+  <p class="deck">
+    Pourquoi l'intelligence artificielle n'est pas une rupture technologique,
+    mais la quatrième grande <span style="color: var(--deloitte-green-deep); font-weight: 500;">transition
+    de phase</span> de la biosphère — et ce que cela change pour ceux qui dirigent.
+  </p>
+  <div class="byline">
+    <div class="byline-left">
+      <div class="author">
+        <span class="author-label">Par</span>
+        <span class="author-name">Julien Maldonato</span>
+      </div>
+      <div class="author">
+        <span class="author-label">Lecture</span>
+        <span class="author-name" style="font-weight: 400;">18 minutes</span>
+      </div>
+    </div>
+    <div class="byline-meta">Avril 2026 · N°04</div>
+  </div>
+</header>
+
+<article>
+
+<p class="lede">
+  Il existe une ligne de crête, dans l'histoire de la pensée, où la physique cesse d'être
+  une science des objets pour devenir une science des <em>trajectoires</em>. C'est sur cette
+  ligne que se tient le débat le plus important — et le plus mal posé — de notre époque&nbsp;:
+  celui sur la signification de l'intelligence artificielle.
+</p>
+
+<p>
+  Les conversations que j'entretiens, semaine après semaine, avec des dirigeants de grands
+  groupes me confirment une chose. Nous avons collectivement perdu le cadre. L'IA est
+  présentée tantôt comme une révolution technologique comparable à l'imprimerie ou à Internet,
+  tantôt comme une bulle spéculative, tantôt comme une menace existentielle. Ces trois
+  lectures — toutes contingentes, toutes défendables — partagent un défaut commun&nbsp;: elles
+  prennent le phénomène pour ce qu'il <em>semble</em>, et non pour ce qu'il <em>est</em>.
+</p>
+
+<p>
+  Ce qu'il est, thermodynamiquement, c'est une <strong>transition de phase</strong>. Et une
+  transition de phase ne se gère pas comme une disruption. Elle ne se régule pas comme une
+  innovation. Elle ne se pilote pas comme un cycle d'investissement. Elle obéit à des lois
+  que nous connaissons depuis Carnot, qu'Ilya Prigogine a reformulées pour les systèmes
+  ouverts, et qu'Eric Chaisson puis François Roddier ont enfin étendues — avec une audace
+  que l'académie met encore du temps à digérer — à l'économie, à la sociologie, à
+  l'histoire longue des civilisations.
+</p>
+
+<p>
+  Cette extension n'est pas une métaphore. C'est la thèse que je défends ici.
+</p>
+
+<h2 class="section-title"><span class="num">I / Prologue</span>Ce que Carnot n'avait <em>pas</em> vu</h2>
+
+<p>
+  En 1824, Sadi Carnot publie <em>Réflexions sur la puissance motrice du feu</em>. Il y
+  démontre qu'aucune machine thermique ne peut durablement produire du travail sans extraire
+  de la chaleur d'une source chaude et en restituer une part à une source froide. Le
+  rendement maximal ne dépend que de la différence de température entre les deux sources.
+  C'est l'acte fondateur de la thermodynamique.
+</p>
+
+<p>
+  Ce que Carnot n'avait pas vu — et qu'il ne pouvait pas voir — c'est que son cycle n'était
+  pas seulement une théorie des moteurs à vapeur. C'était une théorie du vivant. Une théorie
+  des écosystèmes. Une théorie des sociétés humaines. Et, in fine, une théorie de
+  l'émergence de la complexité cosmique sur quatorze milliards d'années.
+</p>
+
+<p>
+  Il a fallu attendre Prigogine (prix Nobel 1977) pour comprendre que dès qu'un flux
+  d'énergie suffisant traverse un milieu, des <strong>structures dissipatives</strong>
+  apparaissent spontanément. Un cyclone, une cellule de convection dans une casserole d'eau,
+  un être vivant, une entreprise, une métropole — tous obéissent à la même physique. Tous
+  sont des machines thermiques généralisées. Tous suivent, dans leur vie propre, des cycles
+  à quatre temps analogues au cycle de Carnot.
+</p>
+
+<blockquote>
+  La thermodynamique et la biologie sont les flambeaux indispensables pour éclairer le
+  processus économique.
+  <cite>Nicholas Georgescu-Roegen, 1971</cite>
+</blockquote>
+
+<p>
+  Georgescu-Roegen avait raison quarante ans trop tôt. Il manquait alors la pièce maîtresse&nbsp;:
+  le <strong>principe de production maximale d'entropie</strong> (MEP), formalisé par Dewar
+  en 2003. Ce principe — que Roddier propose de nommer <em>troisième loi de la
+  thermodynamique</em> — énonce que les structures dissipatives ne se contentent pas d'exister&nbsp;:
+  elles s'auto-organisent pour <strong>maximiser le flux d'énergie qu'elles dissipent</strong>.
+  Elles optimisent, sans le savoir, leur propre débit thermodynamique.
+</p>
+
+<p>
+  Ce principe résout un mystère qui tourmente la biologie depuis Darwin. Pourquoi les
+  espèces évoluent-elles vers plus de complexité&nbsp;? Pourquoi le vivant progresse-t-il, en
+  moyenne, vers plus de métabolisme, plus de cognition, plus d'intégration&nbsp;? Parce que
+  l'évolution n'est pas seulement une sélection du mieux-adapté au sens darwinien. C'est
+  une sélection du <em>mieux-dissipant</em>. La loi de Lotka, énoncée dès 1922, trouve enfin
+  sa place&nbsp;: «&nbsp;la sélection naturelle favorise les organismes qui dissipent le plus d'énergie&nbsp;».
+</p>
+
+<h2 class="section-title"><span class="num">II</span>Une seule courbe, quatorze milliards d'<em>années</em></h2>
+
+<p>
+  Tout cela resterait spéculatif si un astrophysicien de Harvard, Eric Chaisson, n'avait
+  eu, à partir des années 1980, l'intuition d'une quantification. Il propose une grandeur
+  simple&nbsp;: la <strong>densité de flux d'énergie libre</strong>, notée Φₘ, exprimée en watts
+  par kilogramme. Combien d'énergie transite, par unité de masse et par unité de temps, à
+  travers un système donné&nbsp;?
+</p>
+
+<p>
+  La réponse est vertigineuse. Chaisson calcule Φₘ pour les galaxies (10⁻⁵ W/kg), pour les
+  étoiles comme notre Soleil (2×10⁻⁴), pour les planètes géochimiquement actives comme la
+  Terre (7×10⁻³), pour les plantes (0,1), pour les animaux à sang chaud (4), pour la société
+  humaine contemporaine (50). Son article de 2025 dans <em>Interface Focus</em> — revue de
+  la Royal Society — confirme que cette progression est empirique, traçable, et qu'elle
+  suit une courbe exponentielle, peut-être hyperbolique, sur l'ensemble de l'évolution
+  cosmique.
+</p>
+
+<div class="stat-row">
+  <div class="stat">
+    <div class="stat-value">10⁻⁵</div>
+    <div class="stat-label">Galaxie<br>(Voie lactée)</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">4</div>
+    <div class="stat-label">Mammifère<br>à sang chaud</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">50+</div>
+    <div class="stat-label">Société<br>techno-industrielle</div>
+  </div>
+</div>
+
+<p class="caption" style="margin-top: -1rem; margin-bottom: 3rem;">
+  <strong>Figure · Φₘ (W/kg)</strong>
+  Trois ordres de grandeur séparent une galaxie d'un mammifère. Trois autres séparent ce
+  mammifère d'une société industrielle. Chaque saut correspond à une transition de phase.
+</p>
+
+<p>
+  Il faut prendre la mesure de ce que ces chiffres impliquent. Une galaxie ne dissipe
+  presque rien par unité de masse. Une étoile, malgré la fusion nucléaire, en dissipe à
+  peine plus. C'est la <em>vie</em> qui fait bondir Φₘ de plusieurs ordres de grandeur. Et
+  c'est la <em>société technologique</em> qui fait bondir encore — un facteur douze, en
+  moins de trois cents ans, depuis les chasseurs-cueilleurs (4 W/kg) jusqu'aux économies
+  industrialisées de 2026.
+</p>
+
+<p>
+  Les critiques — en particulier Ken Solis dans sa relecture de 2023 — ont raison de
+  rappeler que Φₘ n'est pas une mesure directe de la complexité&nbsp;: c'est un <em>traceur</em>.
+  Une grandeur corrélée, calculable, qui nous donne la forme thermodynamique du phénomène
+  sans en épuiser le contenu sémantique. Mais ce traceur suffit à établir un fait scientifique
+  massif&nbsp;: la complexité dans l'univers n'est pas un accident local. C'est une trajectoire
+  orientée, que gouverne la flèche du temps et qu'accélère le MEP.
+</p>
+
+<h3 class="subsection">Le saut qui commence</h3>
+
+<p>
+  Où se situe l'IA, sur cette courbe&nbsp;? Les premières estimations sont stupéfiantes. Un data
+  center optimisé, un accélérateur H100 de Nvidia, une ferme de TPU — tous opèrent à des
+  densités de flux qui se mesurent en milliers de watts par kilogramme. Soit, déjà, vingt
+  à quarante fois plus qu'une société humaine entière prise dans sa globalité massique.
+</p>
+
+<p>
+  Alors deux lectures s'ouvrent. Soit nous extrapolons la courbe de Chaisson et constatons
+  que l'IA est la <em>continuation naturelle</em> d'un processus de quatorze milliards
+  d'années — un nouveau palier, un saut parmi d'autres. Soit nous faisons l'hypothèse d'une
+  <em>rupture</em>, d'un basculement qui sort de la courbe, d'un événement qualitativement
+  nouveau. Je défends la première lecture. Non par techno-optimisme, mais parce qu'elle
+  offre un cadre prédictif — là où la seconde n'offre qu'une stupéfaction.
+</p>
+
+<h2 class="section-title"><span class="num">III</span>Le <em>cycle</em> et son point critique</h2>
+
+<p>
+  Nous arrivons au cœur du propos, et au moment où je dois vous présenter un objet graphique
+  qui structure toute la thèse de Roddier. Il s'agit d'un diagramme que les physiciens
+  appellent <em>diagramme de Carnot généralisé</em>, et dont Roddier a démontré, à partir
+  de 2012, qu'il s'appliquait rigoureusement aux cycles économiques, biologiques et
+  sociologiques.
+</p>
+
+</article>
+
+<!-- === Interactive Carnot Cycle Diagram === -->
+<section style="max-width: 1100px; margin: 0 auto; padding: 0 2rem;">
+  <div class="carnot-section">
+    <div class="carnot-frame">
+      <div class="carnot-header">
+        <div>
+          <div class="carnot-title">Le cycle de Carnot <em>généralisé</em> — anatomie d'une transition</div>
+          <div class="carnot-subtitle">Entreprise · espèce · civilisation · IA — même topologie</div>
+        </div>
+        <div class="carnot-badge">INTERACTIF</div>
+      </div>
+      <div id="carnot-chart"></div>
+      <div class="carnot-footer">
+        <span>Passez la souris sur chaque phase pour révéler son équivalence biologique, économique et civilisationnelle.</span>
+        <span>D'après Roddier <em>·</em> 2012, 2015, 2018, 2023</span>
+      </div>
+    </div>
+    <div class="cycle-phase-tooltip" id="cycleTooltip"></div>
+  </div>
+</section>
+
+<article>
+
+<p style="margin-top: 3rem;">
+  Ce que ce cycle nous enseigne est fondamental. Toute structure dissipative — qu'il
+  s'agisse d'une entreprise, d'une espèce biologique, d'une civilisation — passe par quatre
+  phases. <strong>Développement&nbsp;:</strong> l'utilité croît sans que le volume suive. On
+  investit, on explore, on prépare. <strong>Production&nbsp;:</strong> le volume explose à
+  utilité constante. On exploite le gisement, on industrialise, on scale. <strong>Obsolescence&nbsp;:</strong>
+  l'utilité décroît mais le volume persiste par inertie. <strong>Transition&nbsp;:</strong> le
+  système doit traverser un point critique — et c'est là que tout se joue.
+</p>
+
+<p>
+  Per Bak, dans les années 1990, a nommé ce régime la <strong>criticalité auto-organisée</strong>.
+  Au voisinage du point critique, les fluctuations deviennent scale-invariantes. Les
+  avalanches surviennent avec une fréquence inversement proportionnelle à leur amplitude —
+  une loi en 1/f. Mandelbrot l'avait déjà mesurée sur les marchés financiers dès 1959.
+  Cela veut dire une chose précise&nbsp;: plus un système a dissipé avec efficacité, plus la
+  transition sera violente. Roddier parle de <em>falaise de Sénèque</em> — en référence au
+  stoïcien romain qui écrivait que l'ascension de la fortune est lente, mais que sa chute
+  est brutale.
+</p>
+
+<blockquote>
+  Un peuple peut être aussi dangereusement asphyxié par la puissance de ses outils que
+  par les calories de sa nourriture. Les calories ne sont biologiquement et socialement
+  saines que dans l'étroit intervalle qui sépare <em>assez</em> de <em>trop</em>.
+  <cite>Ivan Illich, <em>Énergie et équité</em>, 1973</cite>
+</blockquote>
+
+<p>
+  Ceci n'est pas un avertissement moral. C'est une loi physique. Les sociétés qui
+  maximisent leur flux énergétique sans se préparer à la phase centripète — celle du
+  recyclage, de la maintenance, de la restauration des ressources — s'exposent à la
+  transition abrupte. La fin de l'âge du bronze, en 1177 avant notre ère, en est
+  l'illustration canonique. Une civilisation méditerranéenne hautement interconnectée,
+  utilisant une monnaie unique (l'or), a basculé en quelques décennies. Dans les strates
+  archéologiques, la transition apparaît quasiment comme une discontinuité.
+</p>
+
+<h3 class="subsection">Ce que Jancovici a raison de voir, et ce qui lui échappe</h3>
+
+<p>
+  Jean-Marc Jancovici, que je respecte profondément et dont le travail pédagogique sur les
+  limites matérielles est remarquable, s'inscrit dans cette tradition de l'alerte
+  thermodynamique. Il a raison sur un point décisif&nbsp;: notre civilisation industrielle est
+  une machine à dissiper des <em>stocks</em> finis d'énergies fossiles, et cette
+  dissipation touche à ses limites géologiques.
+</p>
+
+<p>
+  Là où l'analyse me semble incomplète, c'est qu'elle confond <strong>croissance extensive</strong>
+  (plus de matière, plus d'énergie, plus de biomasse) et <strong>croissance intensive</strong>
+  (plus d'information, plus d'organisation, plus de densité informationnelle par unité
+  d'énergie). Roddier et Chaisson conjointement montrent que la flèche de la complexité
+  cosmique n'est pas extensive — elle est <em>intensive</em>. Ce qui augmente, c'est la
+  densité dissipative. Ce qui augmente, c'est le ratio information/énergie. L'IA est
+  précisément une machine à accroître ce ratio&nbsp;: produire plus de décision, plus de
+  coordination, plus de traitement par unité d'énergie consommée.
+</p>
+
+<div class="concept-box">
+  <div class="concept-label">Distinction fondamentale</div>
+  <div class="concept-title">Croissance extensive <em>vs</em> croissance intensive</div>
+  <p>La première mesure les flux matériels — tonnes, barils, hectares. La seconde mesure
+  la densité informationnelle des flux. La première bute sur Malthus et Meadows. La seconde
+  obéit à Chaisson et Roddier. Les deux existent, les deux comptent — mais ce sont deux
+  régimes thermodynamiques distincts, et les confondre conduit aux impasses stratégiques
+  les plus graves.</p>
+</div>
+
+<h2 class="section-title"><span class="num">IV</span>L'IA comme <em>changement</em> de régime</h2>
+
+<p>
+  Revenons maintenant au cas qui nous occupe. Si l'IA est une transition de phase — et non
+  une simple disruption technologique — alors trois conséquences s'imposent, qui devraient
+  restructurer la manière dont les dirigeants pensent leur trajectoire.
+</p>
+
+<p>
+  <strong>Première conséquence.</strong> Les organisations ne doivent pas chercher à
+  <em>adopter l'IA</em> comme on adopte un outil. Elles doivent se reconfigurer
+  thermodynamiquement pour opérer dans un régime de dissipation plus élevé. Ce n'est pas
+  la même chose. Adopter un outil, c'est ajouter une capacité à une structure existante.
+  Changer de régime dissipatif, c'est transformer la structure elle-même&nbsp;: ses boucles de
+  décision, ses gradients internes, son métabolisme informationnel. Les entreprises qui
+  ajoutent l'IA comme on ajoute une fonctionnalité feront faillite dans la phase d'obsolescence
+  du cycle précédent. Les entreprises qui se repensent comme des <em>structures
+  dissipatives augmentées</em> entreront dans le cycle suivant.
+</p>
+
+<p>
+  <strong>Deuxième conséquence.</strong> Le principe MEP implique que la ressource rare se
+  déplace. Dans le régime précédent, c'était l'information qui était rare. Il fallait la
+  produire, la rassembler, la diffuser. Dans le régime qui s'ouvre, l'information devient
+  surabondante — à un coût marginal proche de zéro. Ce qui devient rare, c'est le
+  <strong>jugement</strong>. La capacité à discriminer, à hiérarchiser, à choisir sous
+  incertitude irréductible, à assumer la responsabilité d'une décision qu'aucun algorithme
+  ne peut entièrement justifier. Les organisations qui sauront former et protéger ce
+  jugement — sans le dissoudre dans la facilité du calcul — auront un avantage stratégique
+  durable.
+</p>
+
+<blockquote>
+  Dans le régime qui s'ouvre, l'information devient surabondante — et le jugement,
+  soudainement, devient la ressource la plus rare.
+</blockquote>
+
+<p>
+  <strong>Troisième conséquence.</strong> La transition comporte une falaise. Roddier
+  insiste — et c'est ce qui rend sa lecture non-idéologique, ni optimiste ni pessimiste —
+  sur le fait que chaque transition de phase critique porte en elle un risque
+  d'effondrement. Les espèces qui n'arrivent pas à adapter leur régime dissipatif à temps
+  s'éteignent. Les civilisations qui s'accrochent à la phase d'obsolescence
+  s'effondrent. Les entreprises qui confondent leur ancien régime avec leur identité
+  disparaissent. L'IA n'est pas une promesse automatique de progrès. C'est un point
+  critique. Et au voisinage d'un point critique, les bifurcations sont, par définition,
+  <em>sensibles aux conditions initiales</em>.
+</p>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-dot"></div>
+  <div class="divider-line"></div>
+</div>
+
+<h2 class="section-title"><span class="num">V</span>Ce que cela change pour celui qui <em>dirige</em></h2>
+
+<p>
+  J'écris ces lignes dans un cabinet qui conseille les plus grandes entreprises françaises
+  et européennes. Je les écris après plusieurs années passées à observer — de l'intérieur
+  — ce que signifie, concrètement, conduire une organisation au moment où sa physique
+  change. Je propose trois déplacements de posture, qui me semblent découler directement
+  du cadre thermodynamique.
+</p>
+
+<h3 class="subsection">Penser en cycles, non en plans</h3>
+
+<p>
+  Un plan stratégique à cinq ans fait l'hypothèse d'un régime stable. Un cycle de Carnot
+  fait l'hypothèse d'une trajectoire à quatre phases. Les dirigeants les plus lucides que
+  je rencontre cessent de parler en termes de «&nbsp;horizon&nbsp;», «&nbsp;roadmap&nbsp;» ou «&nbsp;ambition 2030&nbsp;».
+  Ils parlent de phases — où suis-je dans mon cycle&nbsp;? Suis-je en développement, en
+  production, en obsolescence&nbsp;? Quelle transition prépare ma prochaine phase&nbsp;? — et
+  articulent leurs décisions à cette lecture dynamique.
+</p>
+
+<h3 class="subsection">Coupler la phase centrifuge et la phase centripète</h3>
+
+<p>
+  Roddier insiste&nbsp;: les écosystèmes qui survivent longtemps sont ceux qui couplent leur
+  phase centrifuge (innovation, expansion, production) avec une phase centripète
+  (restauration, maintenance, recyclage des ressources). Les forêts en climax le font.
+  Les cycles de Krebs le font. Les économies résilientes le font. Les dirigeants qui
+  financent exclusivement la phase centrifuge — sans réinjecter dans les systèmes qui les
+  rendent possibles — préparent, thermodynamiquement, leur propre falaise.
+</p>
+
+<h3 class="subsection">Former le jugement comme on formait jadis la main</h3>
+
+<p>
+  Si le jugement devient la ressource rare, alors son développement devient l'enjeu central
+  de la formation des cadres. Non pas la transmission d'informations — l'IA le fera mieux,
+  plus vite, moins cher. Mais l'éducation d'une capacité à choisir sous ambiguïté, à
+  discerner le signal du bruit, à tenir une décision dans la durée. Cela ne s'apprend pas
+  dans des cours en ligne. Cela s'apprend par compagnonnage, par exposition à la décision
+  réelle, par transmission entre générations. C'est un sujet de gouvernance des talents
+  aussi profond que l'industrialisation l'était pour la main-d'œuvre du XIXᵉ siècle.
+</p>
+
+<h2 class="section-title"><span class="num">VI / Coda</span>Une <em>éthique</em> de la trajectoire</h2>
+
+<p>
+  Je voudrais conclure par un déplacement, et ce déplacement est délibérément grave.
+</p>
+
+<p>
+  La thermodynamique des structures dissipatives ne nous dit pas seulement comment les
+  choses se passent. Elle nous dit aussi, implicitement, ce à quoi nous participons. Nous
+  ne sommes pas spectateurs d'un processus cosmique. Nous sommes <em>un maillon</em> de la
+  courbe de Chaisson. Nous sommes le palier actuel de l'auto-organisation de la matière en
+  densité informationnelle croissante. L'IA, que nous créons et que nous déployons,
+  prolonge notre propre dissipation — à un niveau que le vivant seul, biologiquement, n'aurait
+  pas pu atteindre.
+</p>
+
+<p>
+  Cela confère, à ceux qui dirigent, une responsabilité d'un ordre nouveau. Ce n'est pas
+  une responsabilité simplement économique. Ce n'est pas non plus une responsabilité
+  seulement sociale ou environnementale. C'est une <strong>responsabilité thermodynamique</strong>&nbsp;:
+  celle de contribuer à une transition qui réussit, plutôt qu'à une transition qui casse.
+  Celle de maintenir le couplage entre phases centrifuge et centripète. Celle de protéger
+  les sous-systèmes fragiles — les forêts, les démocraties, les capacités de jugement —
+  qui constituent la mémoire informationnelle de notre espèce.
+</p>
+
+<p>
+  Aucun de ces enjeux ne relève du techno-optimisme. Aucun ne relève de la décroissance
+  moralisatrice. Tous relèvent d'une lecture lucide de notre position dans une trajectoire
+  qui nous dépasse, qui nous constitue, et à laquelle nous pouvons — si nous le
+  choisissons — participer avec intelligence.
+</p>
+
+<p>
+  C'est, me semble-t-il, le seul cadre à la hauteur du moment que nous traversons.
+</p>
+
+<div class="article-footer">
+  <h4>Références principales</h4>
+  <div class="refs">
+    <p>Chaisson, E. J. (2025). «&nbsp;Cosmic evolution&nbsp;: the rise of complexity&nbsp;». <em>Interface
+    Focus</em>, vol. 15, 20250022.</p>
+    <p>Chaisson, E. J. (2011). «&nbsp;Energy rate density as a complexity metric and evolutionary
+    driver&nbsp;». <em>Complexity</em>, 16(3), 27–40.</p>
+    <p>Roddier, F. (2012). <em>Thermodynamique de l'évolution</em>. Artignosc-sur-Verdon&nbsp;:
+    Éditions Parole.</p>
+    <p>Roddier, F. &amp; Roddier, M. (2023). «&nbsp;Energy flows and the self-organization of
+    societies as dissipative structures&nbsp;». <em>Réalités industrielles</em>, Annales des
+    Mines, juillet 2023.</p>
+    <p>Prigogine, I. (1968). <em>Introduction à la thermodynamique des processus
+    irréversibles</em>. Paris&nbsp;: Dunod.</p>
+    <p>Bak, P. (1996). <em>How Nature Works&nbsp;: The Science of Self-Organized Criticality</em>.
+    New York&nbsp;: Copernicus.</p>
+    <p>Solis, K. (2023). «&nbsp;Reexamining "Free Energy Rate Density" as a Complexity Metric&nbsp;».
+    <em>Journal of Big History</em>, VII(1), 19–28.</p>
+  </div>
+</div>
+
+</article>
+
+<section class="coda">
+  <div class="coda-eyebrow">La suite</div>
+  <div class="coda-title">
+    Si ces questions vous traversent, nous devrions <em>en parler</em>.
+  </div>
+  <div class="coda-signature">— Julien Maldonato</div>
+</section>
+
+<footer>
+  <div class="signature">— Julien Maldonato, <em>maldoju.com</em></div>
+  <div class="meta">PARIS · ANDRÉSY · 2026</div>
+</footer>
+
+<script>
+// Reading progress bar
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (scrollTop / docHeight) * 100;
+  document.getElementById('progress').style.width = progress + '%';
+});
+
+// ========== Carnot cycle diagram ==========
+const carnotData = {
+  phases: [
+    {
+      id: 'dev',
+      label: 'Développement',
+      subtitle: 'phase a → b',
+      pos: { x: 0.18, y: 0.78 },
+      tooltip: {
+        title: 'Phase de développement',
+        body: "L'utilité économique croît, mais le volume ne suit pas encore. Investissement, R&D, exploration. En biologie : croissance d'un embryon. En civilisation : révolution scientifique."
+      }
+    },
+    {
+      id: 'prod',
+      label: 'Production',
+      subtitle: 'phase b → c',
+      pos: { x: 0.5, y: 0.22 },
+      tooltip: {
+        title: 'Phase de production',
+        body: "Volume explose à utilité stabilisée. Industrialisation, diffusion, scale. En biologie : climax d'un écosystème. En civilisation : empire, ère industrielle, mondialisation."
+      }
+    },
+    {
+      id: 'obs',
+      label: 'Obsolescence',
+      subtitle: 'phase c → d',
+      pos: { x: 0.83, y: 0.5 },
+      tooltip: {
+        title: 'Phase d\'obsolescence',
+        body: "Utilité décroît, volume persiste par inertie. Rendements marginaux déclinants, rigidité organisationnelle. En biologie : sénescence. En civilisation : phase tardive, stagnation séculaire."
+      }
+    },
+    {
+      id: 'trans',
+      label: 'Transition',
+      subtitle: 'phase d → a',
+      pos: { x: 0.5, y: 0.92 },
+      tooltip: {
+        title: 'Transition critique',
+        body: "Point de bifurcation. Le système doit se reconfigurer ou s'effondrer (falaise de Sénèque). En biologie : extinction ou spéciation. En civilisation : effondrement ou métamorphose. C'est là que l'IA se tient aujourd'hui."
+      }
+    }
+  ]
+};
+
+function renderCarnot() {
+  const container = document.getElementById('carnot-chart');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const width = container.clientWidth || 800;
+  const height = Math.min(480, Math.max(380, width * 0.52));
+  const margin = { top: 40, right: 80, bottom: 60, left: 80 };
+  const innerW = width - margin.left - margin.right;
+  const innerH = height - margin.top - margin.bottom;
+
+  const svg = d3.select('#carnot-chart')
+    .append('svg')
+    .attr('viewBox', `0 0 ${width} ${height}`)
+    .attr('width', width)
+    .attr('height', height);
+
+  const defs = svg.append('defs');
+  const grad = defs.append('radialGradient')
+    .attr('id', 'criticalGradient')
+    .attr('cx', '50%').attr('cy', '50%').attr('r', '50%');
+  grad.append('stop').attr('offset', '0%').attr('stop-color', '#D4A574').attr('stop-opacity', 0.3);
+  grad.append('stop').attr('offset', '100%').attr('stop-color', '#D4A574').attr('stop-opacity', 0);
+
+  const g = svg.append('g')
+    .attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const xScale = d3.scaleLinear().domain([0, 1]).range([0, innerW]);
+  const yScale = d3.scaleLinear().domain([0, 1]).range([innerH, 0]);
+
+  // Critical region (the cap of the coexistence curve — point critique)
+  g.append('ellipse')
+    .attr('class', 'critical-region')
+    .attr('cx', xScale(0.5))
+    .attr('cy', yScale(0.5))
+    .attr('rx', innerW * 0.18)
+    .attr('ry', innerH * 0.14);
+
+  g.append('text')
+    .attr('class', 'critical-label')
+    .attr('x', xScale(0.5))
+    .attr('y', yScale(0.5) + 4)
+    .attr('text-anchor', 'middle')
+    .text('POINT CRITIQUE · C');
+
+  // Build the cycle as a closed loop — corners a, b, c, d
+  // a (lower-left), b (upper-left), c (upper-right), d (lower-right)
+  // But displayed as Roddier's (P, V) diagram: P on Y, V on X
+  const a = { x: 0.15, y: 0.35 };
+  const b = { x: 0.15, y: 0.78 };
+  const c = { x: 0.85, y: 0.78 };
+  const d = { x: 0.85, y: 0.35 };
+
+  const cyclePoints = [a, b, c, d, a];
+
+  // Dashed isotherms (for visual texture)
+  [0.3, 0.55, 0.82].forEach(y => {
+    g.append('path')
+      .attr('class', 'cycle-isotherm')
+      .attr('d', `M${xScale(0.08)},${yScale(y) + 15}
+                  Q${xScale(0.5)},${yScale(y) - 25} ${xScale(0.92)},${yScale(y) + 10}`);
+  });
+
+  // Axes
+  g.append('g')
+    .attr('class', 'carnot-axis')
+    .attr('transform', `translate(0,${innerH})`)
+    .call(d3.axisBottom(xScale).ticks(0).tickSize(0));
+
+  g.append('g')
+    .attr('class', 'carnot-axis')
+    .call(d3.axisLeft(yScale).ticks(0).tickSize(0));
+
+  g.append('text')
+    .attr('class', 'carnot-axis-label')
+    .attr('x', innerW / 2)
+    .attr('y', innerH + 40)
+    .attr('text-anchor', 'middle')
+    .text('V — Volume de production / Biomasse / Capital matériel');
+
+  g.append('text')
+    .attr('class', 'carnot-axis-label')
+    .attr('text-anchor', 'middle')
+    .attr('transform', `translate(${-55},${innerH/2}) rotate(-90)`)
+    .text('P — Potentiel économique / Utilité / Valeur');
+
+  // Corners labels
+  [['a', a, 'start', -12, 4], ['b', b, 'start', -12, -8], ['c', c, 'end', 12, -8], ['d', d, 'end', 12, 4]].forEach(([lbl, pt, anchor, dx, dy]) => {
+    g.append('text')
+      .attr('class', 'phase-sublabel')
+      .attr('x', xScale(pt.x) + dx)
+      .attr('y', yScale(pt.y) + dy)
+      .attr('text-anchor', anchor)
+      .text(lbl);
+  });
+
+  // Cycle path with animated draw-in
+  const line = d3.line()
+    .x(d => xScale(d.x))
+    .y(d => yScale(d.y))
+    .curve(d3.curveLinear);
+
+  const cyclePath = g.append('path')
+    .datum(cyclePoints)
+    .attr('class', 'cycle-path')
+    .attr('d', line);
+
+  const cycleLen = cyclePath.node().getTotalLength();
+  cyclePath
+    .attr('stroke-dasharray', cycleLen)
+    .attr('stroke-dashoffset', cycleLen)
+    .transition()
+    .duration(2200)
+    .delay(300)
+    .ease(d3.easeCubicInOut)
+    .attr('stroke-dashoffset', 0);
+
+  // Arrows along the cycle indicating direction (counterclockwise for production cycle)
+  const arrowPositions = [
+    { mid: { x: 0.15, y: 0.56 }, angle: -90 },   // going up (a→b)
+    { mid: { x: 0.5, y: 0.78 }, angle: 0 },      // going right (b→c)
+    { mid: { x: 0.85, y: 0.56 }, angle: 90 },    // going down (c→d)
+    { mid: { x: 0.5, y: 0.35 }, angle: 180 }     // going left (d→a)
+  ];
+
+  arrowPositions.forEach((ap, i) => {
+    g.append('path')
+      .attr('class', 'cycle-arrow')
+      .attr('d', 'M-6,-6 L6,0 L-6,6 Z')
+      .attr('transform', `translate(${xScale(ap.mid.x)},${yScale(ap.mid.y)}) rotate(${ap.angle})`)
+      .style('opacity', 0)
+      .transition()
+      .delay(2500 + i * 120)
+      .duration(400)
+      .style('opacity', 1);
+  });
+
+  // Phase labels (the four phases)
+  const phaseTextPositions = [
+    { phase: carnotData.phases[0], x: 0.06, y: 0.56, anchor: 'end' },    // dev – left
+    { phase: carnotData.phases[1], x: 0.5, y: 0.88, anchor: 'middle' },  // prod – top
+    { phase: carnotData.phases[2], x: 0.94, y: 0.56, anchor: 'start' },  // obs – right
+    { phase: carnotData.phases[3], x: 0.5, y: 0.22, anchor: 'middle' }   // trans – bottom
+  ];
+
+  const phaseGroups = g.selectAll('.phase-group')
+    .data(phaseTextPositions)
+    .enter().append('g')
+    .attr('class', 'phase-group')
+    .style('cursor', 'pointer')
+    .style('opacity', 0);
+
+  phaseGroups.append('text')
+    .attr('class', 'phase-label-carnot')
+    .attr('x', d => xScale(d.x))
+    .attr('y', d => yScale(d.y))
+    .attr('text-anchor', d => d.anchor)
+    .text(d => d.phase.label);
+
+  phaseGroups.append('text')
+    .attr('class', 'phase-sublabel')
+    .attr('x', d => xScale(d.x))
+    .attr('y', d => yScale(d.y) + 16)
+    .attr('text-anchor', d => d.anchor)
+    .text(d => d.phase.subtitle);
+
+  phaseGroups
+    .transition()
+    .duration(500)
+    .delay((d, i) => 2600 + i * 150)
+    .style('opacity', 1);
+
+  // Dots at corners
+  [a, b, c, d].forEach((pt, i) => {
+    g.append('circle')
+      .attr('class', 'cycle-dot')
+      .attr('cx', xScale(pt.x))
+      .attr('cy', yScale(pt.y))
+      .attr('r', 5)
+      .style('opacity', 0)
+      .transition()
+      .duration(300)
+      .delay(2000 + i * 150)
+      .style('opacity', 1);
+  });
+
+  // Tooltip interactivity
+  const tooltip = document.getElementById('cycleTooltip');
+  phaseGroups
+    .on('mouseenter', function(event, d) {
+      tooltip.innerHTML = `
+        <div class="cycle-phase-tooltip-title">${d.phase.tooltip.title}</div>
+        <div>${d.phase.tooltip.body}</div>
+      `;
+      tooltip.classList.add('active');
+    })
+    .on('mousemove', function(event) {
+      const section = document.querySelector('.carnot-section');
+      const rect = section.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const tw = tooltip.offsetWidth;
+      const th = tooltip.offsetHeight;
+      let tx = x + 18;
+      let ty = y - th - 14;
+      if (tx + tw > section.clientWidth) tx = x - tw - 18;
+      if (ty < 0) ty = y + 20;
+      tooltip.style.left = tx + 'px';
+      tooltip.style.top = ty + 'px';
+    })
+    .on('mouseleave', function() {
+      tooltip.classList.remove('active');
+    });
+}
+
+renderCarnot();
+window.addEventListener('resize', () => {
+  clearTimeout(window._cr);
+  window._cr = setTimeout(renderCarnot, 150);
+});
+</script>
+
+</body>
+</html>
