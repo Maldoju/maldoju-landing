@@ -1,0 +1,6 @@
+name = "maldoju-landing"
+compatibility_date = "2025-01-01"
+account_id = "dc1345f2d37580d9aa7acf0d273e8bcc"
+
+[assets]
+directory = "./public"
