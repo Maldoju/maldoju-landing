@@ -10,7 +10,12 @@ jobs:
     name: Deploy
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install -g wrangler
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: dc1345f2d37580d9aa7acf0d273e8bcc
+          packageManager: npm
