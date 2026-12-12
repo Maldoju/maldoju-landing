@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+<title id="title">L’IA et les limites de l’abondance</title><desc id="description">Le coût de la complexité, numéro 01. Un essai interactif de Julien Maldonato en accès libre. Dans un exemple hypothétique, une efficacité multipliée par dix et des usages multipliés par vingt donnent une énergie totale multipliée par deux.</desc>
+<defs><pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#8cd7c6" opacity=".16"/></pattern></defs>
+<rect width="1200" height="630" fill="#0c1a21"/><rect x="735" width="465" height="630" fill="url(#dots)"/>
+<text x="60" y="71" font-family="Georgia,serif" font-size="35" fill="#f3f1e8">maldoju<tspan fill="#e5b983">.</tspan></text>
+<rect x="987" y="43" width="151" height="35" rx="17" stroke="#799589" fill="none"/><text x="1063" y="66" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" letter-spacing="2" fill="#c7e4d7">ACCÈS LIBRE</text>
+<line x1="60" y1="111" x2="1140" y2="111" stroke="#4b6263" stroke-opacity=".7"/>
+<text x="60" y="164" font-family="Arial,sans-serif" font-size="13" letter-spacing="3" fill="#e5b983">LE COÛT DE LA COMPLEXITÉ · 01</text>
+<text x="55" y="260" font-family="Georgia,serif" font-size="78" fill="#f3f1e8" letter-spacing="-3">L’IA et les limites</text>
+<text x="55" y="352" font-family="Georgia,serif" font-size="78" font-style="italic" fill="#e5b983" letter-spacing="-3">de l’abondance.</text>
+<text x="60" y="417" font-family="Arial,sans-serif" font-size="20" fill="#c2d1d1">Explorer l’efficacité, les usages</text><text x="60" y="448" font-family="Arial,sans-serif" font-size="20" fill="#c2d1d1">et les capacités que l’on peut maintenir.</text>
+<text x="60" y="561" font-family="Arial,sans-serif" font-size="16" fill="#f3f1e8">Julien Maldonato</text><text x="60" y="586" font-family="Arial,sans-serif" font-size="12" fill="#a8bfbd">Un essai interactif · 12 décembre 2026</text>
+<line x1="772" y1="161" x2="772" y2="527" stroke="#5d7d75" stroke-opacity=".5"/>
+<text x="811" y="192" font-family="Arial,sans-serif" font-size="14" fill="#a8bfbd">Efficacité par tâche</text><text x="811" y="258" font-family="Georgia,serif" font-size="67" fill="#8cd7c6">×10</text>
+<text x="998" y="192" font-family="Arial,sans-serif" font-size="14" fill="#a8bfbd">Usages</text><text x="995" y="258" font-family="Georgia,serif" font-size="67" fill="#e5b983">×20</text>
+<path d="M854 283 C854 321 966 291 966 330 M1058 283 C1058 321 966 291 966 330" fill="none" stroke="#88b3a5"/>
+<rect x="806" y="358" width="334" height="133" rx="5" fill="#c6d9cd" fill-opacity=".06" stroke="#658c7e" stroke-opacity=".5"/>
+<text x="829" y="402" font-family="Arial,sans-serif" font-size="15" fill="#c2d1d1">Énergie totale</text><text x="829" y="435" font-family="Arial,sans-serif" font-size="14" fill="#a8bfbd">20 ÷ 10 = 2</text><text x="1030" y="452" font-family="Georgia,serif" font-size="78" fill="#f3f1e8">×2</text>
+<text x="808" y="525" font-family="Arial,sans-serif" font-size="11" fill="#a8bfbd">EXEMPLE HYPOTHÉTIQUE</text>
+</svg>

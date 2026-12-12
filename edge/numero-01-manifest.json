@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-12",
+  "canonicalPath": "/complexite/01-ia-limites-abondance",
+  "resources": [
+    {
+      "path": "/",
+      "file": "edge/editorial/home.html",
+      "mime": "text/html; charset=utf-8",
+      "bytes": 62268,
+      "digest": "d1dbc035e2511a58020d0fa2a87e666a1ffaeafa40f81805166e204f52d91b1b",
+      "key": "edition/d1dbc035e2511a58020d0fa2a87e666a1ffaeafa40f81805166e204f52d91b1b"
+    },
+    {
+      "path": "/sitemap.xml",
+      "file": "edge/editorial/sitemap.xml",
+      "mime": "application/xml; charset=utf-8",
+      "bytes": 605,
+      "digest": "7e22cb783150fefde00bcbb1826c93f85ed57daae0abb42874f74d5f9236b3f0",
+      "key": "edition/7e22cb783150fefde00bcbb1826c93f85ed57daae0abb42874f74d5f9236b3f0"
+    },
+    {
+      "path": "/complexite/01-ia-limites-abondance",
+      "file": "public/complexite/01-ia-limites-abondance/index.html",
+      "mime": "text/html; charset=utf-8",
+      "bytes": 34361,
+      "digest": "382c4bade98711c70d6caba04d0e7fa2aaf2e93514ca8f0114c1cab1a4846af1",
+      "key": "edition/382c4bade98711c70d6caba04d0e7fa2aaf2e93514ca8f0114c1cab1a4846af1"
+    },
+    {
+      "path": "/complexite/01-ia-limites-abondance/edition.css",
+      "file": "public/complexite/01-ia-limites-abondance/edition.css",
+      "mime": "text/css; charset=utf-8",
+      "bytes": 15251,
+      "digest": "333e6cf83cf67971a0b6772f754ddfb931c9894949e78bc1237325b390d89621",
+      "key": "edition/333e6cf83cf67971a0b6772f754ddfb931c9894949e78bc1237325b390d89621"
+    },
+    {
+      "path": "/complexite/01-ia-limites-abondance/models.mjs",
+      "file": "public/complexite/01-ia-limites-abondance/models.mjs",
+      "mime": "application/javascript; charset=utf-8",
+      "bytes": 9443,
+      "digest": "0ba95aa04a783058acc3f4ab597fbdb99c0ec41193d07a5fdd1d855ccad6e594",
+      "key": "edition/0ba95aa04a783058acc3f4ab597fbdb99c0ec41193d07a5fdd1d855ccad6e594"
+    },
+    {
+      "path": "/complexite/01-ia-limites-abondance/interactive.mjs",
+      "file": "public/complexite/01-ia-limites-abondance/interactive.mjs",
+      "mime": "application/javascript; charset=utf-8",
+      "bytes": 20264,
+      "digest": "61cd447a63660d60730a1d2c032007ebf34f7df1587f895b08609785f02f1ad8",
+      "key": "edition/61cd447a63660d60730a1d2c032007ebf34f7df1587f895b08609785f02f1ad8"
+    },
+    {
+      "path": "/complexite/01-ia-limites-abondance/couverture.svg",
+      "file": "public/complexite/01-ia-limites-abondance/couverture.svg",
+      "mime": "image/svg+xml",
+      "bytes": 3209,
+      "digest": "36199c8c35baeec0be17bf9c2c6fb83950d6ff7d2f901cd2a69885bb5ee4e666",
+      "key": "edition/36199c8c35baeec0be17bf9c2c6fb83950d6ff7d2f901cd2a69885bb5ee4e666"
+    },
+    {
+      "path": "/complexite/01-ia-limites-abondance/couverture.png",
+      "file": "public/complexite/01-ia-limites-abondance/couverture.png",
+      "mime": "image/png",
+      "bytes": 76775,
+      "digest": "0d43729be7abbac34cbed7789e44f177f447d7787b7d016b54b6f7fd61d2dd01",
+      "key": "edition/0d43729be7abbac34cbed7789e44f177f447d7787b7d016b54b6f7fd61d2dd01"
+    }
+  ]
+}
