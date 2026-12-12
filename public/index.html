@@ -1,1833 +1,209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Julien Maldonato — Maldoju · Thermodynamique de la complexité</title>
-<meta name="description" content="Julien Maldonato — Partner Deloitte France. Stratégie, systèmes complexes, thermodynamique de l'information. Écrits, podcast Echo System, et recherche appliquée sur l'émergence et l'IA.">
-<meta name="author" content="Julien Maldonato">
-<meta name="theme-color" content="#046A38">
-<link rel="canonical" href="https://maldoju.com/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Maldoju">
-<meta property="og:title" content="Julien Maldonato — Thermodynamique de la complexité">
-<meta property="og:description" content="Des galaxies primordiales aux sociétés algorithmiques, les mêmes lois gouvernent l'émergence du complexe. L'IA comme continuation d'un processus cosmique de 13,8 milliards d'années.">
-<meta property="og:url" content="https://maldoju.com/">
-<meta property="og:locale" content="fr_FR">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Julien Maldonato — Maldoju">
-<meta name="twitter:description" content="Thermodynamique de la complexité — écrits, podcast Echo System, recherche appliquée.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%2386BC25'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@300;400;500&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<style>
-  :root {
-    --deloitte-green: #86BC25;
-    --deloitte-green-dark: #26890D;
-    --deloitte-green-deep: #046A38;
-    --ink: #0A0A0A;
-    --ink-soft: #1A1A1A;
-    --paper: #FAFAF7;
-    --paper-warm: #F2F0E9;
-    --line: rgba(10, 10, 10, 0.12);
-    --line-soft: rgba(10, 10, 10, 0.06);
-    --muted: rgba(10, 10, 10, 0.55);
-    --accent-warm: #D4A574;
-    --accent-cool: #2D5F8A;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: 'Inter Tight', sans-serif;
-    background: var(--paper);
-    color: var(--ink);
-    line-height: 1.6;
-    overflow-x: hidden;
-    font-feature-settings: 'ss01', 'cv11';
-  }
-
-  /* Grain overlay */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 100;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* ========== NAVIGATION ========== */
-  nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 50;
-    padding: 1.5rem 3rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(250, 250, 247, 0.72);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--line-soft);
-  }
-
-  .logo {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: 1.35rem;
-    letter-spacing: -0.02em;
-    display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
-  }
-
-  .logo-dot {
-    width: 8px;
-    height: 8px;
-    background: var(--deloitte-green);
-    border-radius: 50%;
-    display: inline-block;
-    transform: translateY(-2px);
-  }
-
-  .logo-suffix {
-    color: var(--muted);
-    font-weight: 400;
-    font-style: italic;
-    font-size: 0.95rem;
-  }
-
-  .nav-links {
-    display: flex;
-    gap: 2.5rem;
-    list-style: none;
-    font-size: 0.88rem;
-    letter-spacing: 0.02em;
-  }
-
-  .nav-links a {
-    color: var(--ink);
-    text-decoration: none;
-    position: relative;
-    transition: color 0.3s;
-  }
-
-  .nav-links a::after {
-    content: '';
-    position: absolute;
-    left: 0; bottom: -4px;
-    width: 0; height: 1px;
-    background: var(--deloitte-green);
-    transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .nav-links a:hover::after { width: 100%; }
-
-  /* ========== HERO ========== */
-  .hero {
-    min-height: 100vh;
-    padding: 8rem 3rem 4rem;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    align-items: center;
-    position: relative;
-  }
-
-  .hero-left {
-    position: relative;
-    z-index: 2;
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--deloitte-green-deep);
-    margin-bottom: 2rem;
-    opacity: 0;
-    animation: fadeUp 0.9s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  }
-
-  .eyebrow::before {
-    content: '';
-    width: 28px;
-    height: 1px;
-    background: var(--deloitte-green);
-  }
-
-  h1 {
-    font-family: 'Fraunces', serif;
-    font-weight: 400;
-    font-size: clamp(3rem, 6vw, 5.5rem);
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-    margin-bottom: 2rem;
-    opacity: 0;
-    animation: fadeUp 1s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  }
-
-  h1 em {
-    font-style: italic;
-    font-weight: 300;
-    color: var(--deloitte-green-deep);
-  }
-
-  h1 .underline {
-    position: relative;
-    display: inline-block;
-  }
-
-  h1 .underline::after {
-    content: '';
-    position: absolute;
-    left: 0; bottom: 0.08em;
-    width: 100%;
-    height: 0.35em;
-    background: var(--deloitte-green);
-    opacity: 0.22;
-    z-index: -1;
-  }
-
-  .hero-lede {
-    font-size: 1.1rem;
-    line-height: 1.65;
-    color: var(--ink-soft);
-    max-width: 42ch;
-    margin-bottom: 2.5rem;
-    opacity: 0;
-    animation: fadeUp 1s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  }
-
-  .hero-lede strong {
-    font-weight: 500;
-    color: var(--ink);
-  }
-
-  .hero-meta {
-    display: flex;
-    gap: 2.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--line);
-    opacity: 0;
-    animation: fadeUp 1s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  }
-
-  .meta-item {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .meta-label {
-    color: var(--muted);
-    display: block;
-    margin-bottom: 0.3rem;
-  }
-
-  .meta-value {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  /* ========== GRAPH CONTAINER ========== */
-  .graph-wrapper {
-    position: relative;
-    opacity: 0;
-    animation: fadeUp 1.2s 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  }
-
-  .graph-frame {
-    background: linear-gradient(135deg, var(--ink) 0%, #0F1410 100%);
-    border-radius: 2px;
-    padding: 2rem 1.5rem 1.5rem;
-    position: relative;
-    overflow: hidden;
-    box-shadow:
-      0 1px 2px rgba(0,0,0,0.08),
-      0 20px 60px rgba(0,0,0,0.25),
-      0 40px 120px rgba(4, 106, 56, 0.12);
-  }
-
-  .graph-frame::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg,
-      transparent 0%,
-      var(--deloitte-green) 20%,
-      var(--deloitte-green) 80%,
-      transparent 100%);
-  }
-
-  /* subtle noise inside graph */
-  .graph-frame::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-    opacity: 0.04;
-    mix-blend-mode: overlay;
-  }
-
-  .graph-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1rem;
-    padding: 0 0.5rem;
-    position: relative;
-    z-index: 2;
-  }
-
-  .graph-title {
-    font-family: 'Fraunces', serif;
-    font-weight: 400;
-    font-size: 1.15rem;
-    color: var(--paper);
-    letter-spacing: -0.01em;
-  }
-
-  .graph-title em {
-    color: var(--deloitte-green);
-    font-style: italic;
-  }
-
-  .graph-subtitle {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(250, 250, 247, 0.5);
-    margin-top: 0.3rem;
-  }
-
-  .graph-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
-    color: var(--deloitte-green);
-    letter-spacing: 0.15em;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(134, 188, 37, 0.3);
-    border-radius: 2px;
-  }
-
-  #chart {
-    width: 100%;
-    position: relative;
-    z-index: 2;
-  }
-
-  /* ========== CHART STYLES ========== */
-  .axis path,
-  .axis line {
-    stroke: rgba(250, 250, 247, 0.2);
-    stroke-width: 1;
-  }
-
-  .axis text {
-    fill: rgba(250, 250, 247, 0.6);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.05em;
-  }
-
-  .grid line {
-    stroke: rgba(250, 250, 247, 0.06);
-    stroke-dasharray: 2,3;
-  }
-
-  .grid path { stroke: none; }
-
-  .axis-label {
-    fill: rgba(250, 250, 247, 0.85);
-    font-family: 'Fraunces', serif;
-    font-size: 12px;
-    font-style: italic;
-  }
-
-  .era-band {
-    fill-opacity: 0.06;
-  }
-
-  .era-label {
-    fill: rgba(250, 250, 247, 0.4);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-
-  .complexity-path {
-    fill: none;
-    stroke: var(--deloitte-green);
-    stroke-width: 2.5;
-    filter: drop-shadow(0 0 8px rgba(134, 188, 37, 0.5));
-  }
-
-  .complexity-area {
-    fill: url(#complexityGradient);
-    opacity: 0.4;
-  }
-
-  .system-node {
-    cursor: pointer;
-    transition: all 0.3s;
-  }
-
-  .system-node circle.halo {
-    fill: var(--deloitte-green);
-    opacity: 0.15;
-  }
-
-  .system-node circle.core {
-    fill: var(--paper);
-    stroke: var(--deloitte-green);
-    stroke-width: 2;
-  }
-
-  .system-node:hover circle.halo {
-    opacity: 0.35;
-  }
-
-  .system-node:hover circle.core {
-    fill: var(--deloitte-green);
-  }
-
-  .system-label {
-    fill: var(--paper);
-    font-family: 'Fraunces', serif;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    pointer-events: none;
-  }
-
-  .system-value {
-    fill: rgba(250, 250, 247, 0.55);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    pointer-events: none;
-    letter-spacing: 0.04em;
-  }
-
-  .phase-line {
-    stroke: var(--accent-warm);
-    stroke-width: 1;
-    stroke-dasharray: 4,3;
-    opacity: 0.4;
-  }
-
-  .phase-label {
-    fill: var(--accent-warm);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    opacity: 0.8;
-  }
-
-  /* Tooltip */
-  .tooltip {
-    position: absolute;
-    pointer-events: none;
-    background: var(--paper);
-    color: var(--ink);
-    padding: 0.9rem 1.1rem;
-    border-radius: 2px;
-    font-size: 0.82rem;
-    max-width: 280px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.25s, transform 0.25s;
-    z-index: 20;
-    border-left: 2px solid var(--deloitte-green);
-  }
-
-  .tooltip.active {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .tooltip-title {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: 1rem;
-    margin-bottom: 0.3rem;
-    letter-spacing: -0.01em;
-  }
-
-  .tooltip-meta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--deloitte-green-deep);
-    margin-bottom: 0.6rem;
-  }
-
-  .tooltip-body {
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: var(--ink-soft);
-  }
-
-  /* Legend */
-  .graph-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 1rem;
-    padding: 1rem 0.5rem 0;
-    border-top: 1px solid rgba(250, 250, 247, 0.08);
-    position: relative;
-    z-index: 2;
-  }
-
-  .legend {
-    display: flex;
-    gap: 1.5rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    color: rgba(250, 250, 247, 0.65);
-    letter-spacing: 0.06em;
-  }
-
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .legend-swatch {
-    width: 14px;
-    height: 2px;
-    background: var(--deloitte-green);
-  }
-
-  .legend-swatch.dashed {
-    background: transparent;
-    border-top: 1px dashed var(--accent-warm);
-    height: 0;
-    border-width: 1.5px;
-  }
-
-  .legend-swatch.dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--paper);
-    border: 2px solid var(--deloitte-green);
-  }
-
-  .attribution {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    color: rgba(250, 250, 247, 0.35);
-    letter-spacing: 0.1em;
-  }
-
-  .attribution em {
-    color: var(--deloitte-green);
-    font-style: normal;
-  }
-
-  /* ========== INTERPRETATION ========== */
-  .interpretation {
-    padding: 6rem 3rem 5rem;
-    background: var(--paper-warm);
-    border-top: 1px solid var(--line);
-    position: relative;
-  }
-
-  .interpretation::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 60px;
-    height: 3px;
-    background: var(--deloitte-green);
-  }
-
-  .interp-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 5rem;
-    align-items: start;
-  }
-
-  .interp-title {
-    font-family: 'Fraunces', serif;
-    font-weight: 400;
-    font-size: 2.5rem;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-  }
-
-  .interp-title em {
-    font-style: italic;
-    font-weight: 300;
-    color: var(--deloitte-green-deep);
-  }
-
-  .pillars {
-    display: grid;
-    gap: 2.5rem;
-  }
-
-  .pillar {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1.5rem;
-    padding-bottom: 2.5rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .pillar:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  .pillar-number {
-    font-family: 'Fraunces', serif;
-    font-size: 2.2rem;
-    font-weight: 300;
-    font-style: italic;
-    color: var(--deloitte-green-deep);
-    line-height: 1;
-  }
-
-  .pillar-heading {
-    font-family: 'Fraunces', serif;
-    font-size: 1.25rem;
-    font-weight: 500;
-    margin-bottom: 0.6rem;
-    letter-spacing: -0.01em;
-  }
-
-  .pillar-body {
-    color: var(--ink-soft);
-    line-height: 1.65;
-    font-size: 0.98rem;
-  }
-
-  .pillar-body strong {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  /* ========== HERO CTA ========== */
-  .hero-cta {
-    display: flex;
-    gap: 1rem;
-    margin-top: 2rem;
-    opacity: 0;
-    animation: fadeUp 1s 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    flex-wrap: wrap;
-  }
-
-  .cta-primary, .cta-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.85rem 1.4rem;
-    font-family: 'Inter Tight', sans-serif;
-    font-size: 0.88rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    text-decoration: none;
-    border-radius: 2px;
-    transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .cta-primary {
-    background: var(--ink);
-    color: var(--paper);
-    border: 1px solid var(--ink);
-  }
-
-  .cta-primary:hover {
-    background: var(--deloitte-green-deep);
-    border-color: var(--deloitte-green-deep);
-    transform: translateY(-1px);
-  }
-
-  .cta-secondary {
-    background: transparent;
-    color: var(--ink);
-    border: 1px solid var(--line);
-  }
-
-  .cta-secondary:hover {
-    border-color: var(--ink);
-    transform: translateY(-1px);
-  }
-
-  .cta-arrow {
-    transition: transform 0.3s;
-  }
-
-  .cta-primary:hover .cta-arrow,
-  .cta-secondary:hover .cta-arrow {
-    transform: translateX(3px);
-  }
-
-  /* ========== SECTION COMMON ========== */
-  .section {
-    padding: 6rem 3rem;
-    position: relative;
-  }
-
-  .section-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .section-head {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 5rem;
-    align-items: end;
-    margin-bottom: 4rem;
-    padding-bottom: 2.5rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .section-head .eyebrow {
-    margin-bottom: 1rem;
-    animation: none;
-    opacity: 1;
-  }
-
-  .section-title {
-    font-family: 'Fraunces', serif;
-    font-weight: 400;
-    font-size: clamp(2rem, 3.5vw, 2.75rem);
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-  }
-
-  .section-title em {
-    font-style: italic;
-    font-weight: 300;
-    color: var(--deloitte-green-deep);
-  }
-
-  .section-lede {
-    font-size: 1.02rem;
-    line-height: 1.65;
-    color: var(--ink-soft);
-    max-width: 52ch;
-  }
-
-  /* ========== ÉCRITS ========== */
-  .writings {
-    background: var(--paper);
-  }
-
-  .writings-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .writing-card {
-    display: block;
-    padding: 2rem 2rem 2.2rem;
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    text-decoration: none;
-    color: inherit;
-    transition: background 0.4s, transform 0.4s;
-    position: relative;
-    background: var(--paper);
-  }
-
-  .writing-card:last-child { border-right: none; }
-
-  .writing-card:hover {
-    background: var(--paper-warm);
-  }
-
-  .writing-card:hover .writing-arrow {
-    transform: translate(4px, -4px);
-    color: var(--deloitte-green-deep);
-  }
-
-  .writing-meta {
-    display: flex;
-    justify-content: space-between;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 1.2rem;
-  }
-
-  .writing-meta .writing-cat {
-    color: var(--deloitte-green-deep);
-  }
-
-  .writing-title {
-    font-family: 'Fraunces', serif;
-    font-weight: 500;
-    font-size: 1.25rem;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-    margin-bottom: 0.8rem;
-  }
-
-  .writing-title em {
-    font-style: italic;
-    font-weight: 400;
-    color: var(--deloitte-green-deep);
-  }
-
-  .writing-excerpt {
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: var(--ink-soft);
-    margin-bottom: 1.5rem;
-  }
-
-  .writing-arrow {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    color: var(--muted);
-    transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-    display: inline-block;
-  }
-
-  .writings-footer {
-    margin-top: 2.5rem;
-    text-align: center;
-  }
-
-  .writings-footer a {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink);
-    text-decoration: none;
-    border-bottom: 1px solid var(--deloitte-green);
-    padding-bottom: 0.3rem;
-    transition: color 0.3s;
-  }
-
-  .writings-footer a:hover {
-    color: var(--deloitte-green-deep);
-  }
-
-  /* ========== ECHO SYSTEM ========== */
-  .podcast {
-    background: var(--ink);
-    color: var(--paper);
-    overflow: hidden;
-  }
-
-  .podcast::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-    opacity: 0.03;
-    mix-blend-mode: overlay;
-  }
-
-  .podcast .section-head {
-    border-bottom-color: rgba(250, 250, 247, 0.1);
-  }
-
-  .podcast .eyebrow { color: var(--deloitte-green); }
-  .podcast .section-title { color: var(--paper); }
-  .podcast .section-title em { color: var(--deloitte-green); }
-  .podcast .section-lede { color: rgba(250, 250, 247, 0.72); }
-
-  .podcast-body {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    align-items: start;
-  }
-
-  .podcast-pitch p {
-    color: rgba(250, 250, 247, 0.72);
-    line-height: 1.7;
-    margin-bottom: 1.2rem;
-    font-size: 1rem;
-  }
-
-  .podcast-pitch p strong {
-    color: var(--paper);
-    font-weight: 500;
-  }
-
-  .podcast-listen {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 2rem;
-  }
-
-  .listen-pill {
-    padding: 0.55rem 1rem;
-    border: 1px solid rgba(250, 250, 247, 0.2);
-    border-radius: 100px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: rgba(250, 250, 247, 0.85);
-    text-decoration: none;
-    transition: all 0.3s;
-  }
-
-  .listen-pill:hover {
-    border-color: var(--deloitte-green);
-    color: var(--deloitte-green);
-  }
-
-  .episodes {
-    display: grid;
-    gap: 0;
-  }
-
-  .episode {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 1.5rem;
-    align-items: baseline;
-    padding: 1.4rem 0;
-    border-bottom: 1px solid rgba(250, 250, 247, 0.1);
-    text-decoration: none;
-    color: inherit;
-    transition: padding 0.35s;
-  }
-
-  .episode:first-child { padding-top: 0; }
-
-  .episode:hover {
-    padding-left: 0.5rem;
-  }
-
-  .episode-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    color: var(--deloitte-green);
-  }
-
-  .episode-title {
-    font-family: 'Fraunces', serif;
-    font-size: 1.05rem;
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--paper);
-  }
-
-  .episode-title em {
-    font-style: italic;
-    font-weight: 400;
-    color: rgba(250, 250, 247, 0.75);
-  }
-
-  .episode-duration {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    color: rgba(250, 250, 247, 0.5);
-    letter-spacing: 0.08em;
-  }
-
-  /* ========== CONTACT ========== */
-  .contact {
-    background: var(--paper-warm);
-    border-top: 1px solid var(--line);
-  }
-
-  .contact-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5rem;
-    align-items: center;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .contact-title {
-    font-family: 'Fraunces', serif;
-    font-weight: 400;
-    font-size: clamp(2.2rem, 4vw, 3.2rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-  }
-
-  .contact-title em {
-    font-style: italic;
-    font-weight: 300;
-    color: var(--deloitte-green-deep);
-  }
-
-  .contact-lede {
-    color: var(--ink-soft);
-    margin-top: 1.2rem;
-    max-width: 42ch;
-    line-height: 1.65;
-  }
-
-  .contact-channels {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .channel {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 1.2rem;
-    align-items: center;
-    padding: 1.2rem 1.4rem;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    text-decoration: none;
-    color: inherit;
-    transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .channel:hover {
-    border-color: var(--ink);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
-  }
-
-  .channel-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .channel-value {
-    font-family: 'Fraunces', serif;
-    font-size: 1.05rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-
-  .channel-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--paper-warm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Fraunces', serif;
-    font-style: italic;
-    color: var(--deloitte-green-deep);
-    font-size: 1rem;
-  }
-
-  .channel-arrow {
-    color: var(--muted);
-    transition: transform 0.3s, color 0.3s;
-  }
-
-  .channel:hover .channel-arrow {
-    transform: translateX(4px);
-    color: var(--deloitte-green-deep);
-  }
-
-  /* ========== FOOTER ========== */
-  footer {
-    padding: 3.5rem 3rem 2.5rem;
-    background: var(--ink);
-    color: rgba(250, 250, 247, 0.55);
-    font-size: 0.85rem;
-  }
-
-  .footer-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 3rem;
-    padding-bottom: 2.5rem;
-    border-bottom: 1px solid rgba(250, 250, 247, 0.1);
-  }
-
-  .footer-brand .signature {
-    font-family: 'Fraunces', serif;
-    font-style: italic;
-    color: var(--paper);
-    font-size: 1.15rem;
-    margin-bottom: 0.6rem;
-    display: block;
-  }
-
-  .footer-brand p {
-    font-size: 0.82rem;
-    line-height: 1.6;
-    max-width: 38ch;
-  }
-
-  .footer-col h4 {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(250, 250, 247, 0.85);
-    margin-bottom: 1rem;
-  }
-
-  .footer-col ul {
-    list-style: none;
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  .footer-col a {
-    color: rgba(250, 250, 247, 0.55);
-    text-decoration: none;
-    font-size: 0.85rem;
-    transition: color 0.3s;
-  }
-
-  .footer-col a:hover { color: var(--deloitte-green); }
-
-  .footer-bottom {
-    max-width: 1200px;
-    margin: 2rem auto 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  .footer-bottom .meta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(250, 250, 247, 0.4);
-  }
-
-  .footer-bottom .legal a {
-    color: rgba(250, 250, 247, 0.5);
-    text-decoration: none;
-    margin-left: 1.5rem;
-    font-size: 0.78rem;
-    transition: color 0.3s;
-  }
-
-  .footer-bottom .legal a:hover { color: var(--deloitte-green); }
-
-  /* ========== ANIMATIONS ========== */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 0.15; }
-    50% { transform: scale(1.4); opacity: 0.3; }
-  }
-
-  .pulsing {
-    transform-origin: center;
-    animation: pulse 2.8s ease-in-out infinite;
-  }
-
-  /* Responsive */
-  @media (max-width: 960px) {
-    nav { padding: 1rem 1.5rem; }
-    .nav-links { display: none; }
-    .hero {
-      grid-template-columns: 1fr;
-      padding: 6rem 1.5rem 3rem;
-      gap: 3rem;
-    }
-    .interpretation { padding: 4rem 1.5rem; }
-    .interp-grid {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
-    .interp-title { font-size: 2rem; }
-    .section { padding: 4rem 1.5rem; }
-    .section-head {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      margin-bottom: 2.5rem;
-      padding-bottom: 2rem;
-    }
-    .podcast-body {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
-    .contact-grid {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
-    .writing-card {
-      border-right: none;
-    }
-    .footer-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-    }
-    .footer-bottom {
-      flex-direction: column;
-      text-align: center;
-    }
-    .footer-bottom .legal a {
-      margin: 0 0.75rem;
-    }
-    footer {
-      padding: 2.5rem 1.5rem 2rem;
-    }
-  }
-
-  @media (max-width: 560px) {
-    .footer-grid { grid-template-columns: 1fr; }
-    .episode {
-      grid-template-columns: auto 1fr;
-    }
-    .episode-duration { grid-column: 2; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a171a">
+  <meta name="color-scheme" content="dark">
+  <title>Faites vivre un monde instable · Maldoju</title>
+  <meta name="description" content="Un laboratoire vivant pour explorer les systèmes complexes. Faites croître deux mondes, modifiez leur énergie et leurs conditions, puis observez leur robustesse.">
+  <link rel="canonical" href="https://maldoju.com/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230a171a'/%3E%3Ccircle cx='24' cy='27' r='8' fill='%2388d7ba'/%3E%3Ccircle cx='40' cy='25' r='5' fill='%23e3b67f'/%3E%3Ccircle cx='34' cy='42' r='9' fill='%2365a8b7'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Maldoju">
+  <meta property="og:title" content="Faites vivre un monde instable.">
+  <meta property="og:description" content="Un laboratoire animé pour explorer l’énergie, la diversité et la robustesse des systèmes complexes.">
+  <meta property="og:url" content="https://maldoju.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://maldoju.com/robustesse/couverture.png">
+  <meta property="og:image:alt" content="Deux prairies simulées, formées de colonies lumineuses : croissance rapide et réserves avec diversité.">
+  <link rel="stylesheet" href="/robustesse/home.css">
+  <script type="module" src="/robustesse/app.mjs"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Maldoju","url":"https://maldoju.com/","inLanguage":"fr","author":{"@type":"Person","name":"Julien Maldonato"},"description":"Un laboratoire interactif des systèmes complexes, en accès libre."}</script>
 </head>
 <body>
-
-<nav>
-  <div class="logo">
-    <span class="logo-dot"></span>
-    <span>Maldonato</span>
-    <span class="logo-suffix">Julien</span>
-  </div>
-  <ul class="nav-links">
-    <li><a href="#framework">Cadre théorique</a></li>
-    <li><a href="#articles">Écrits</a></li>
-    <li><a href="#podcast">Echo System</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
-
-<section class="hero">
-  <div class="hero-left">
-    <div class="eyebrow">Stratégie &nbsp;/&nbsp; Systèmes complexes &nbsp;/&nbsp; Thermodynamique</div>
-    <h1>
-      La complexité<br>
-      n'est pas un accident.<br>
-      <em>C'est une <span class="underline">trajectoire</span>.</em>
-    </h1>
-    <p class="hero-lede">
-      Des galaxies primordiales aux sociétés algorithmiques, les mêmes lois gouvernent l'émergence du complexe&nbsp;: <strong>dissipation d'énergie</strong>, <strong>auto-organisation critique</strong>, <strong>maximisation du flux</strong>. L'IA n'est pas une rupture technologique — c'est la continuation d'un processus cosmique de 13,8&nbsp;milliards d'années.
-    </p>
-    <div class="hero-meta">
-      <div class="meta-item">
-        <span class="meta-label">Partner</span>
-        <span class="meta-value">Deloitte France</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-label">Discipline</span>
-        <span class="meta-value">Systèmes complexes</span>
-      </div>
+  <a class="skip-link" href="#simulateur">Aller au simulateur</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Maldoju, accueil">maldoju<span>.</span></a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="#simulateur">Expérimenter</a>
+        <a href="#comprendre">Comprendre</a>
+        <a class="nav-edition" href="/complexite/01-ia-limites-abondance">Le numéro 01 <span aria-hidden="true">↗</span></a>
+      </nav>
+      <span class="access-label">Accès libre</span>
     </div>
-    <div class="hero-cta">
-      <a href="#articles" class="cta-primary">Lire les écrits <span class="cta-arrow">→</span></a>
-      <a href="#podcast" class="cta-secondary">Écouter Echo System <span class="cta-arrow">↗</span></a>
-    </div>
-  </div>
+  </header>
 
-  <div class="graph-wrapper">
-    <div class="graph-frame">
-      <div class="graph-header">
-        <div>
-          <div class="graph-title">L'ascension de la densité de flux énergétique <em>Φₘ</em></div>
-          <div class="graph-subtitle">d'après Chaisson (2011, 2025) & Roddier (2012)</div>
+  <main>
+    <section class="introduction page-width" aria-labelledby="page-title">
+      <div class="title-block">
+        <p class="eyebrow">L’observatoire de Julien Maldonato</p>
+        <h1 id="page-title">Faites vivre<br> un monde <em>instable.</em></h1>
+      </div>
+      <div class="intro-copy">
+        <p>Faites naître des colonies, changez leur apport d’énergie et provoquez des chocs. Ces deux prairies traversent les mêmes perturbations. Observez ce que leurs réserves et leur diversité changent à leur histoire.</p>
+        <button class="text-action" id="tour-start" type="button"><span class="round-play" aria-hidden="true">›</span> Me guider dans l’expérience</button>
+      </div>
+    </section>
+
+    <section class="laboratory page-width" id="simulateur" aria-labelledby="lab-title">
+      <div class="instrument-heading">
+        <div class="instrument-name"><span class="live-dot" aria-hidden="true"></span><h2 id="lab-title">Le laboratoire du vivant</h2><span class="model-tag">Monde simulé</span></div>
+        <div class="transport">
+          <span class="generation-counter">Tour <output id="generation">0</output></span>
+          <button class="play-button" type="button" id="play-toggle" aria-pressed="true"><span aria-hidden="true">Ⅱ</span> Pause</button>
+          <button class="speed-button" type="button" id="speed-toggle" aria-label="Vitesse 1. Cliquer pour changer.">×1</button>
+          <button class="icon-action" type="button" id="restart" aria-label="Recommencer avec le même terrain" title="Recommencer avec le même terrain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/></svg></button>
         </div>
-        <div class="graph-badge">INTERACTIF</div>
       </div>
-      <div id="chart"></div>
-      <div class="graph-footer">
-        <div class="legend">
-          <div class="legend-item"><span class="legend-swatch"></span>Complexité (Φₘ)</div>
-          <div class="legend-item"><span class="legend-swatch dot"></span>Systèmes</div>
-          <div class="legend-item"><span class="legend-swatch dashed"></span>Transitions MEP</div>
-        </div>
-        <div class="attribution">SOURCES&nbsp;<em>·</em>&nbsp;INTERFACE FOCUS 15 &nbsp;<em>·</em>&nbsp;RODDIER/ROEGEN</div>
-      </div>
-    </div>
-    <div class="tooltip" id="tooltip"></div>
-  </div>
-</section>
 
-<section class="interpretation" id="framework">
-  <div class="interp-grid">
-    <div>
-      <div class="eyebrow" style="margin-bottom: 1.5rem;">Lecture du graphique</div>
-      <h2 class="interp-title">Trois physiques,<br>une seule <em>flèche</em>.</h2>
-    </div>
-    <div class="pillars">
-      <div class="pillar">
-        <div class="pillar-number">I</div>
-        <div>
-          <div class="pillar-heading">Chaisson — Φₘ comme traceur universel</div>
-          <div class="pillar-body">
-            La densité de flux d'énergie libre (W/kg) traverse toutes les échelles&nbsp;: 10⁻⁵ pour une galaxie, 2×10⁻⁴ pour une étoile, 7×10⁻³ pour une planète, 4 pour un animal, <strong>50 pour la société humaine</strong>, et déjà &gt;1000 pour les systèmes numériques. L'évolution cosmique n'est pas une métaphore — c'est une <strong>progression quantifiable</strong>.
+      <div class="tour-panel" id="guided-tour" hidden>
+        <span class="tour-index" id="tour-step">01 / 04</span>
+        <p id="tour-text">Commencez par observer la croissance des deux prairies sous le même apport d’énergie.</p>
+        <button id="tour-next" class="small-button" type="button">Continuer <span aria-hidden="true">→</span></button>
+        <button id="tour-close" class="tour-close" aria-label="Fermer le guide" type="button">×</button>
+      </div>
+
+      <div class="layer-row">
+        <div class="layer-toggle" role="group" aria-label="Couche du monde affichée"><button type="button" data-layer="life" aria-pressed="true">Les organismes</button><button type="button" data-layer="resources" aria-pressed="false">Les ressources</button></div>
+        <p id="layer-help">Couleurs : climats préférés. Éclat : réserves. Anneaux : naissances.</p>
+      </div>
+      <div class="worlds">
+        <figure class="world world-fast" aria-labelledby="fast-title">
+          <figcaption class="world-caption">
+            <div><p class="world-index">Prairie A</p><h3 id="fast-title">Croissance rapide</h3></div>
+            <span class="strategy-label">Une espèce, peu de réserves</span>
+          </figcaption>
+          <div class="canvas-shell">
+            <canvas id="canvas-fast" width="960" height="576" tabindex="0" aria-label="Prairie rapide. Les cellules occupées et leurs réserves évoluent au fil des périodes. Touchez une zone pour provoquer un choc local dans les deux mondes. Utilisez les boutons de perturbation pour agir au clavier.">Votre navigateur ne peut pas afficher ce monde animé. Les résultats chiffrés et les explications restent disponibles ci-dessous.</canvas>
+            <div class="world-axis" aria-hidden="true"><span>Vie locale · terrain partagé</span><span class="corner-mark">A</span></div>
           </div>
-        </div>
-      </div>
-      <div class="pillar">
-        <div class="pillar-number">II</div>
-        <div>
-          <div class="pillar-heading">Roddier — MEP comme moteur</div>
-          <div class="pillar-body">
-            Le principe de production maximale d'entropie (MEP) explique <em>pourquoi</em> la courbe monte&nbsp;: les structures dissipatives s'auto-organisent pour maximiser le flux qu'elles traversent. Sélection naturelle, cycles économiques, transitions phylogénétiques — tous obéissent à cette <strong>troisième loi thermodynamique</strong>.
+          <dl class="world-metrics">
+            <div><dt>Terrain occupé</dt><dd id="fast-population">—</dd></div>
+            <div><dt>Ressources captées</dt><dd id="fast-activity">—</dd></div>
+            <div><dt>Réserve en tours</dt><dd id="fast-reserve">—</dd></div>
+          </dl>
+        </figure>
+        <figure class="world world-robust" aria-labelledby="robust-title">
+          <figcaption class="world-caption">
+            <div><p class="world-index">Prairie B</p><h3 id="robust-title">Réserves et diversité</h3></div>
+            <span class="strategy-label">Une autre répartition des ressources</span>
+          </figcaption>
+          <div class="canvas-shell">
+            <canvas id="canvas-robust" width="960" height="576" tabindex="0" aria-label="Prairie diverse. Plusieurs types de cellules évoluent au fil des périodes. Touchez une zone pour provoquer un choc local dans les deux mondes. Utilisez les boutons de perturbation pour agir au clavier.">Votre navigateur ne peut pas afficher ce monde animé. Les résultats chiffrés et les explications restent disponibles ci-dessous.</canvas>
+            <div class="world-axis" aria-hidden="true"><span>Vie locale · terrain partagé</span><span class="corner-mark">B</span></div>
           </div>
-        </div>
+          <dl class="world-metrics">
+            <div><dt>Terrain occupé</dt><dd id="robust-population">—</dd></div>
+            <div><dt>Ressources captées</dt><dd id="robust-activity">—</dd></div>
+            <div><dt>Réserve en tours</dt><dd id="robust-reserve">—</dd></div>
+          </dl>
+        </figure>
       </div>
-      <div class="pillar">
-        <div class="pillar-number">III</div>
-        <div>
-          <div class="pillar-heading">L'IA comme transition de phase</div>
-          <div class="pillar-body">
-            Chaque accélération verticale du graphique correspond à une <strong>transition critique</strong> (Per Bak). La révolution néolithique, la vapeur, l'électricité, le numérique — et aujourd'hui l'agentique. Ce ne sont pas des disruptions technologiques&nbsp;: ce sont des <strong>changements de régime dissipatif</strong>. La ressource rare se déplace — de l'information vers le jugement.
+
+      <div class="scene-underlay">
+        <p class="touch-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="6"/></svg>Touchez une zone pour y provoquer un choc local, identique dans les deux mondes.</p>
+        <a class="rules-shortcut" href="#model-rules">Modèle pédagogique · règles</a><span class="seed-reference">Terrain <output id="seed-label">01</output></span>
+      </div>
+
+      <div class="control-deck">
+        <div class="environment-control" data-tour="energy">
+          <div class="control-label"><label for="flux">Apport d’énergie</label><output id="flux-value" for="flux">60</output></div>
+          <input type="range" id="flux" min="0" max="100" value="60" step="1" aria-describedby="flux-help">
+          <p id="flux-help" class="control-help">Indice du flux disponible ; 60 est le niveau de référence.</p>
+        </div>
+        <div class="environment-control" data-tour="variation">
+          <div class="control-label"><label for="variability">Variations du milieu</label><output id="variability-value" for="variability">25</output></div>
+          <input type="range" id="variability" min="0" max="100" value="25" step="1" aria-describedby="variability-help">
+          <p id="variability-help" class="control-help">L’amplitude des fluctuations au fil du temps.</p>
+        </div>
+        <div class="scenario-controls">
+          <p class="control-heading">Changer de climat</p>
+          <div class="segmented" role="group" aria-label="Scénarios du milieu">
+            <button type="button" data-scenario="stable" aria-pressed="false">Stable</button>
+            <button type="button" data-scenario="seasons" aria-pressed="true">Saisonnier</button>
+            <button type="button" data-scenario="crisis" aria-pressed="false">Instable</button>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section writings" id="articles">
-  <div class="section-inner">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Écrits · Essais · Notes</div>
-        <h2 class="section-title">Penser la <em>complexité</em><br>à l'échelle du vivant.</h2>
-      </div>
-      <p class="section-lede">
-        Des textes longs et courts, à la croisée de la physique, de la stratégie et de l'économie cognitive. Quelques pierres posées sur le chemin d'une même hypothèse&nbsp;: <strong>la complexité suit une trajectoire, et nous pouvons la lire</strong>.
-      </p>
-    </div>
-
-    <div class="writings-grid">
-      <a href="article.html" class="writing-card">
-        <div class="writing-meta">
-          <span class="writing-cat">Essai</span>
-          <span>18 min</span>
-        </div>
-        <div class="writing-title">La physique du <em>passage</em></div>
-        <p class="writing-excerpt">Pourquoi l'intelligence artificielle n'est pas une rupture technologique, mais la quatrième grande transition de phase de la biosphère — et ce que cela change pour ceux qui dirigent.</p>
-        <span class="writing-arrow">Lire →</span>
-      </a>
-
-      <a href="#" class="writing-card">
-        <div class="writing-meta">
-          <span class="writing-cat">Note</span>
-          <span>7 min</span>
-        </div>
-        <div class="writing-title">Φₘ n'est pas une <em>métaphore</em></div>
-        <p class="writing-excerpt">La densité de flux énergétique comme grandeur mesurable&nbsp;: lecture critique de Chaisson (2025) et implications pour la modélisation des systèmes socio-techniques.</p>
-        <span class="writing-arrow">Lire →</span>
-      </a>
-
-      <a href="#" class="writing-card">
-        <div class="writing-meta">
-          <span class="writing-cat">Tribune</span>
-          <span>9 min</span>
-        </div>
-        <div class="writing-title">Le <em>jugement</em> comme nouvelle ressource rare</div>
-        <p class="writing-excerpt">Quand l'information devient abondante et la cognition synthétique bon marché, l'avantage stratégique se déplace. Où&nbsp;? Vers quoi&nbsp;? Et comment l'entreprise s'y prépare.</p>
-        <span class="writing-arrow">Lire →</span>
-      </a>
-
-      <a href="#" class="writing-card">
-        <div class="writing-meta">
-          <span class="writing-cat">Recherche</span>
-          <span>18 min</span>
-        </div>
-        <div class="writing-title">MEP &amp; organisations&nbsp;: vers une thermodynamique des firmes</div>
-        <p class="writing-excerpt">Si les structures dissipatives maximisent le flux qui les traverse, à quoi ressemble une organisation qui aurait intégré cette contrainte comme principe de design&nbsp;?</p>
-        <span class="writing-arrow">Lire →</span>
-      </a>
-    </div>
-
-    <div class="writings-footer">
-      <a href="#">Tous les écrits →</a>
-    </div>
-  </div>
-</section>
-
-<section class="section podcast" id="podcast">
-  <div class="section-inner">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Podcast · Echo System</div>
-        <h2 class="section-title">Des conversations sur ce qui <em>émerge</em>.</h2>
-      </div>
-      <p class="section-lede">
-        <strong>Echo System</strong> reçoit des chercheurs, praticiens et dirigeants pour explorer comment la physique des systèmes complexes éclaire les transitions économiques, cognitives et institutionnelles en cours.
-      </p>
-    </div>
-
-    <div class="podcast-body">
-      <div class="podcast-pitch">
-        <p>
-          Un épisode, c'est une hypothèse prise au sérieux&nbsp;: <strong>et si l'organisation que nous observons n'était qu'un régime dissipatif transitoire&nbsp;?</strong> Nous convoquons thermodynamique, cognition, gouvernance, pour rendre audibles les signaux faibles d'un basculement.
-        </p>
-        <p>
-          Format&nbsp;: 45 minutes, un invité, une question. Nouvel épisode tous les quinze jours.
-        </p>
-        <div class="podcast-listen">
-          <a href="#" class="listen-pill">Spotify</a>
-          <a href="#" class="listen-pill">Apple Podcasts</a>
-          <a href="#" class="listen-pill">YouTube</a>
-          <a href="#" class="listen-pill">RSS</a>
+          <p class="control-help">Chaque scénario s’applique aux deux mondes.</p>
         </div>
       </div>
 
-      <div class="episodes">
-        <a href="#" class="episode">
-          <span class="episode-num">#07</span>
-          <span class="episode-title">Entropie, langage, IA — <em>avec une linguiste computationnelle</em></span>
-          <span class="episode-duration">47 MIN</span>
-        </a>
-        <a href="#" class="episode">
-          <span class="episode-num">#06</span>
-          <span class="episode-title">La firme comme <em>structure dissipative</em></span>
-          <span class="episode-duration">52 MIN</span>
-        </a>
-        <a href="#" class="episode">
-          <span class="episode-num">#05</span>
-          <span class="episode-title">Per Bak aujourd'hui&nbsp;: criticalité <em>auto-organisée</em> et marchés</span>
-          <span class="episode-duration">43 MIN</span>
-        </a>
-        <a href="#" class="episode">
-          <span class="episode-num">#04</span>
-          <span class="episode-title">Lire Roddier — <em>la MEP pour les non-physiciens</em></span>
-          <span class="episode-duration">39 MIN</span>
-        </a>
+      <div class="interventions" data-tour="shocks">
+        <p class="control-heading">Provoquer une perturbation</p>
+        <div class="shock-buttons">
+          <button id="shock-drought" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C10 7 6 11 6 15a6 6 0 0 0 12 0c0-4-4-8-6-12Z"/><path d="m4 20 16-16"/></svg>Sécheresse</button>
+          <button id="shock-storm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h13a3 3 0 1 0-3-3M3 12h17M3 16h10a3 3 0 1 1-3 3"/></svg>Ouvrir une brèche</button>
+          <button id="shock-heat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.5 5.5l3 3m7 7 3 3m0-13-3 3m-7 7-3 3"/></svg>Canicule</button>
+        </div>
+        <button class="new-seed" id="new-seed" type="button">Explorer un autre terrain <span aria-hidden="true">↻</span></button>
       </div>
-    </div>
-  </div>
-</section>
 
-<section class="section contact" id="contact">
-  <div class="contact-grid">
-    <div>
-      <div class="eyebrow">Contact · Échanger</div>
-      <h2 class="contact-title">Parlons d'un problème <em>vraiment</em> complexe.</h2>
-      <p class="contact-lede">
-        Conférences, interventions, collaborations de recherche, projets stratégiques à l'échelle d'un secteur — écrivez-moi. Je lis tout, je réponds à ce qui s'inscrit dans cette ligne de questionnement.
-      </p>
-    </div>
+      <div class="status-band"><span class="status-marker" aria-hidden="true"></span><p id="status-line" role="status" aria-live="polite" aria-atomic="true">Les deux mondes démarrent sur un même terrain, avec des règles de croissance différentes.</p></div>
 
-    <div class="contact-channels">
-      <a href="mailto:jmaldonato@gmail.com" class="channel">
-        <span class="channel-icon">@</span>
-        <div>
-          <span class="channel-label">Email</span><br>
-          <span class="channel-value">jmaldonato@gmail.com</span>
+      <details class="advanced-controls" id="advanced-controls">
+        <summary>Ajuster les réserves et la diversité <span aria-hidden="true">+</span></summary>
+        <div class="advanced-inner">
+          <div class="environment-control">
+            <div class="control-label"><label for="diversity">Diversité initiale</label><output id="diversity-value" for="diversity">5</output></div>
+            <input id="diversity" type="range" min="1" max="5" value="4" step="1" aria-describedby="diversity-help">
+            <p class="control-help" id="diversity-help">De un à cinq types d’organismes, adaptés à des conditions différentes.</p>
+          </div>
+          <div class="environment-control">
+            <div class="control-label"><label for="reserves">Priorité aux réserves</label><output id="reserves-value" for="reserves">55</output></div>
+            <input id="reserves" type="range" min="0" max="100" value="55" step="1" aria-describedby="reserves-help">
+            <p class="control-help" id="reserves-help">Une ressource conservée aujourd’hui est moins disponible pour croître immédiatement.</p>
+          </div>
+          <p class="advanced-note">Modifier ces réglages réensemence les deux mondes sur le même terrain. Une réserve et une diversité élevées n’assurent pas la meilleure trajectoire dans tous les milieux.</p>
         </div>
-        <span class="channel-arrow">→</span>
-      </a>
-      <a href="https://www.linkedin.com/in/maldo/" target="_blank" rel="noopener" class="channel">
-        <span class="channel-icon">in</span>
-        <div>
-          <span class="channel-label">LinkedIn</span><br>
-          <span class="channel-value">/in/maldo</span>
+      </details>
+
+      <div class="history-section" data-tour="history">
+        <div class="history-intro"><div><p class="eyebrow">La trace des événements</p><h3>Regarder ce qui se maintient.</h3></div><div class="history-legend" aria-label="Légende du graphique"><span class="legend-fast">Croissance rapide</span><span class="legend-robust">Réserves et diversité</span></div></div>
+        <div class="history-canvas-wrap"><canvas id="history-chart" width="1300" height="250" role="img" aria-label="Évolution de la part de terrain occupée par chacune des deux prairies au fil des périodes.">Les valeurs actuelles sont indiquées sous chaque prairie.</canvas></div>
+        <div class="history-foot"><p id="comparison-outcome">Laissez les mondes évoluer, puis comparez leur trajectoire avant et après une perturbation.</p><button id="share-world" class="text-action" type="button">Partager cette expérience <span aria-hidden="true">↗</span></button></div>
+        <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
+      </div>
+      <noscript><p class="no-script">Activez JavaScript pour faire évoluer les prairies. Les explications et les sources de cette expérience restent accessibles ci-dessous.</p></noscript>
+    </section>
+
+    <section class="understanding page-width" id="comprendre" aria-labelledby="understanding-title">
+      <div class="understanding-heading"><p class="eyebrow">Observer les systèmes complexes</p><h2 id="understanding-title">Des règles locales.<br><em>Une histoire collective.</em></h2></div>
+      <div class="understanding-copy">
+        <p>Chaque cellule réagit à ce qui se passe autour d’elle. Elle reçoit des ressources, en utilise pour vivre et peut occuper une place voisine. Aucun chef ne dessine les formes qui apparaissent. La prairie résulte de ces interactions répétées.</p>
+        <p>Une croissance rapide peut être avantageuse tant que les conditions lui conviennent. Sous des variations, les réserves et la présence de cellules différentes peuvent modifier la façon dont le monde traverse une perturbation. Leur intérêt dépend du milieu et de leur coût.</p>
+        <p>Cette expérience s’inspire des réflexions de François Roddier sur les flux qui entretiennent les structures, et d’Olivier Hamant sur la robustesse du vivant. Elle rend des mécanismes manipulables à l’écran, avec des règles choisies et des résultats à examiner.</p>
+      </div>
+    </section>
+
+    <section class="methodology page-width" aria-label="Méthode et sources">
+      <details class="method-details" id="model-rules">
+        <summary><span>Ce que le modèle permet de comprendre</span><span class="detail-hint">Règles, hypothèses et limites</span><span class="detail-plus" aria-hidden="true">+</span></summary>
+        <div class="method-body">
+          <div><h3>Un monde construit pour expérimenter</h3><p>Les cellules occupent un terrain en grille et interagissent à courte distance. Le milieu leur fournit une ressource. Vivre et se reproduire en consomme ; les réserves permettent d’en conserver une partie. Les conditions varient de façon identique dans les deux prairies. Le terrain, les emplacements initialement occupés et les stocks de départ sont identiques. Une réserve plus élevée retarde la reproduction et demande davantage d’entretien ; elle n’est pas offerte au démarrage.</p><p>La captation est exprimée en unités conventionnelles par tour. La réserve mesure le nombre de tours de maintenance qu’elle peut financer. Les autres nombres de cette simulation sont également exprimés en unités conventionnelles. Ils ne représentent ni des joules, ni des espèces réelles, ni une durée biologique déterminée. Les formes qui apparaissent proviennent des règles du programme. Le terrain compte 80 × 48 cases ; les bords opposés se rejoignent. Chaque nouvelle cellule hérite du type de son parent. Dans la prairie B, 1,8 % des naissances peuvent changer de type parmi ceux autorisés par le réglage de diversité.</p></div>
+          <div><h3>Une comparaison conditionnelle</h3><p>Les coûts de captation, d’entretien et de construction sont identiques dans les deux prairies. La prairie B diffère par les types de cellules présents et par les règles de stockage qui retardent leur reproduction. La comparaison porte sur cet ensemble de choix. Les effets d’un changement dépendent de l’intensité du flux, de la nature des perturbations et du terrain initial.</p><p>Cette simulation illustre des hypothèses sur les systèmes complexes. Elle ne constitue pas une validation empirique des travaux de Roddier ou de Hamant. Elle ne mesure pas l’entropie et ne démontre aucun principe général de maximisation de sa production. La robustesse est examinée à travers une trajectoire et des perturbations précises ; aucun score ne désigne un vainqueur par construction. <a href="/robustesse/engine.mjs">Consulter les règles de calcul complètes</a>.</p></div>
         </div>
-        <span class="channel-arrow">↗</span>
-      </a>
-      <a href="https://x.com/Maldoju" target="_blank" rel="noopener" class="channel">
-        <span class="channel-icon">𝕏</span>
-        <div>
-          <span class="channel-label">X · Twitter</span><br>
-          <span class="channel-value">@Maldoju</span>
-        </div>
-        <span class="channel-arrow">↗</span>
-      </a>
-    </div>
-  </div>
-</section>
+      </details>
+      <section class="sources" id="sources" aria-labelledby="sources-title">
+        <div><p class="eyebrow">Pour remonter aux idées</p><h2 id="sources-title">Les lectures à l’origine du laboratoire.</h2></div>
+        <ol>
+          <li><span class="source-number">01</span><div><h3>François et Mireille Roddier</h3><p>Réflexions sur la thermodynamique, l’évolution et les structures entretenues par des flux.</p><a href="https://www.annales.org/re/2023/re111/2023-07-03.pdf" target="_blank" rel="noopener">Lire leur article, Annales des Mines, 2023 <span aria-hidden="true">↗</span></a></div></li>
+          <li id="hamant-source"><span class="source-number">02</span><div><h3>Olivier Hamant</h3><p>Les travaux et les réflexions sur la robustesse du vivant, la variabilité et les limites de l’optimisation.</p><a href="https://www.cambridge.org/core/journals/quantitative-plant-biology/article/debunking-the-idea-of-biological-optimisation-quantitative-biology-to-the-rescue/BA4405E41C009B01887A2740FDB94F64" target="_blank" rel="noopener">Lire son éditorial scientifique, 2024 <span aria-hidden="true">↗</span></a><a href="https://www.inrae.fr/actualites/sinspirer-dun-vivant-robuste-plutot-que-performant-cle-notre-survie" target="_blank" rel="noopener">Lire la présentation de l’INRAE, 2026 <span aria-hidden="true">↗</span></a></div></li>
+        </ol>
+      </section>
+    </section>
 
-<footer>
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <span class="signature">— Julien Maldonato · <em>maldoju.com</em></span>
-      <p>Partner Deloitte France. Écrits et conversations à l'intersection des systèmes complexes, de la thermodynamique et de la stratégie.</p>
-    </div>
-    <div class="footer-col">
-      <h4>Site</h4>
-      <ul>
-        <li><a href="#framework">Cadre théorique</a></li>
-        <li><a href="#articles">Écrits</a></li>
-        <li><a href="#podcast">Echo System</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Écouter</h4>
-      <ul>
-        <li><a href="#">Spotify</a></li>
-        <li><a href="#">Apple Podcasts</a></li>
-        <li><a href="#">YouTube</a></li>
-        <li><a href="#">RSS</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Ailleurs</h4>
-      <ul>
-        <li><a href="https://www.linkedin.com/in/maldo/" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="https://x.com/Maldoju" target="_blank" rel="noopener">X · Twitter</a></li>
-        <li><a href="mailto:jmaldonato@gmail.com">Email</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <div class="meta">© 2026 · MALDOJU · PARIS — ANDRÉSY</div>
-    <div class="legal">
-      <a href="#">Mentions légales</a>
-      <a href="#">Confidentialité</a>
-      <a href="#">Colophon</a>
-    </div>
-  </div>
-</footer>
+    <section class="explorations page-width" aria-labelledby="explorations-title">
+      <div class="explorations-heading"><p class="eyebrow">Continuer à explorer</p><h2 id="explorations-title">Le vivant ouvre d’autres chemins.</h2></div>
+      <a class="featured-reading" href="/complexite/01-ia-limites-abondance"><span class="reading-index">01</span><div><p class="eyebrow">Le coût de la complexité · Premier numéro</p><h3>L’IA et les limites de l’abondance</h3><p>Un essai et deux expériences pour examiner les ressources mobilisées par la croissance des usages.</p></div><span class="reading-arrow" aria-hidden="true">↗</span></a>
+      <div class="exploration-links"><a href="/la-matiere-qui-voit-venir"><span>L’essai illustré</span>La matière qui voit venir <span aria-hidden="true">↗</span></a><a href="/histoire-univers-en-24-heures"><span>Une expérience du temps</span>L’Univers en 24 heures <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </main>
 
-<script>
-// ========== DATA ==========
-// Energy rate density (Φ_m, W/kg) vs time (Gya, billions of years ago)
-// Values from Chaisson 2025 Interface Focus, Table 1
-const systems = [
-  { name: "Galaxies",       age: 12,   phi: 0.00001, label: "Galaxies",       desc: "Structures gravitationnelles primordiales. Les protogalaxies émergent ~12 Gya avec Φₘ ≈ 10⁻⁷ W/kg, puis notre Voie lactée atteint ~10⁻⁵ aujourd'hui — le flux le plus ténu du vivant de l'univers." },
-  { name: "Étoiles",        age: 5,    phi: 0.0002,  label: "Étoiles",        desc: "Les réactions nucléaires dissipent de l'énergie avec une efficacité étonnamment faible par unité de masse. Le Soleil actuel : 2×10⁻⁴ W/kg — moins qu'une bactérie." },
-  { name: "Planètes",       age: 4,    phi: 0.007,   label: "Planètes",       desc: "La Terre, à 4 Gya, devient une machine géochimique. Tectonique, cycles biogéochimiques, climat : autant de structures dissipatives macroscopiques couplées." },
-  { name: "Plantes",        age: 3,    phi: 0.1,     label: "Plantes",        desc: "La photosynthèse ouvre le régime biotique. Des protistes microscopiques (~0.1 W/kg) aux angiospermes (~0.7), une multiplication par 7 en 3 Gy." },
-  { name: "Animaux",        age: 0.5,  phi: 4,       label: "Animaux",        desc: "Le sang-chaud (mammifères ~4 W/kg, oiseaux ~9) marque une bifurcation thermodynamique. Mobilité, cognition, métabolisme élevé : la même physique." },
-  { name: "Société",        age: 0.1,  phi: 50,      label: "Société humaine", desc: "300 kya : chasseurs-cueilleurs (~4 W/kg). Aujourd'hui : société techno-industrielle à ~50 W/kg. Un saut d'un facteur 12 — en 0,3% du temps de la biosphère." },
-  { name: "IA / Compute",   age: 0.00001, phi: 1800, label: "Systèmes IA",    desc: "Les accélérateurs matériels pour l'IA atteignent déjà 1000–2000 W/kg. Extrapolation de la courbe de Chaisson, ou rupture thermodynamique ? Le débat est ouvert." }
-];
-
-// Phase transitions (MEP critical points) – Roddier
-const transitions = [
-  { age: 3.8,   label: "Origine de la vie" },
-  { age: 0.55,  label: "Explosion cambrienne" },
-  { age: 0.01,  label: "Néolithique" },
-  { age: 0.0003, label: "Industrielle" }
-];
-
-// Time eras (Chaisson)
-const eras = [
-  { start: 14,  end: 10,   label: "ÈRE DU RAYONNEMENT", color: "#2D5F8A" },
-  { start: 10,  end: 0.5,  label: "ÈRE DE LA MATIÈRE",  color: "#86BC25" },
-  { start: 0.5, end: -0.01, label: "ÈRE DE LA VIE",      color: "#D4A574" }
-];
-
-// ========== SETUP ==========
-const container = document.getElementById('chart');
-const tooltip = document.getElementById('tooltip');
-
-function render() {
-  container.innerHTML = '';
-  const width = container.clientWidth;
-  const height = Math.min(520, Math.max(420, width * 0.62));
-  const margin = { top: 30, right: 80, bottom: 55, left: 65 };
-  const innerW = width - margin.left - margin.right;
-  const innerH = height - margin.top - margin.bottom;
-
-  const svg = d3.select('#chart')
-    .append('svg')
-    .attr('viewBox', `0 0 ${width} ${height}`)
-    .attr('width', width)
-    .attr('height', height);
-
-  // Gradients
-  const defs = svg.append('defs');
-
-  const grad = defs.append('linearGradient')
-    .attr('id', 'complexityGradient')
-    .attr('x1', '0').attr('y1', '0')
-    .attr('x2', '0').attr('y2', '1');
-  grad.append('stop').attr('offset', '0%').attr('stop-color', '#86BC25').attr('stop-opacity', 0.5);
-  grad.append('stop').attr('offset', '100%').attr('stop-color', '#86BC25').attr('stop-opacity', 0);
-
-  const g = svg.append('g')
-    .attr('transform', `translate(${margin.left},${margin.top})`);
-
-  // Scales: x = time (Gya, reversed: 15 on left, 0 on right), log-shifted to see recent bifurcation
-  const xScale = d3.scaleLinear()
-    .domain([15, -0.02])
-    .range([0, innerW]);
-
-  const yScale = d3.scaleLog()
-    .domain([1e-7, 3e3])
-    .range([innerH, 0]);
-
-  // Era background bands
-  g.selectAll('.era-band')
-    .data(eras)
-    .enter().append('rect')
-    .attr('class', 'era-band')
-    .attr('x', d => xScale(d.start))
-    .attr('y', 0)
-    .attr('width', d => xScale(d.end) - xScale(d.start))
-    .attr('height', innerH)
-    .attr('fill', d => d.color);
-
-  g.selectAll('.era-label')
-    .data(eras)
-    .enter().append('text')
-    .attr('class', 'era-label')
-    .attr('x', d => (xScale(d.start) + xScale(d.end)) / 2)
-    .attr('y', 16)
-    .attr('text-anchor', 'middle')
-    .text(d => d.label);
-
-  // Grid
-  g.append('g')
-    .attr('class', 'grid')
-    .call(d3.axisLeft(yScale)
-      .ticks(8, d3.format('.0e'))
-      .tickSize(-innerW)
-      .tickFormat(''));
-
-  // Axes
-  const xAxis = d3.axisBottom(xScale)
-    .tickValues([15, 12, 9, 6, 3, 0])
-    .tickFormat(d => d === 0 ? 'présent' : d + ' Gya');
-
-  g.append('g')
-    .attr('class', 'axis')
-    .attr('transform', `translate(0,${innerH})`)
-    .call(xAxis);
-
-  g.append('g')
-    .attr('class', 'axis')
-    .call(d3.axisLeft(yScale)
-      .ticks(8)
-      .tickFormat(d => {
-        if (d === 1) return '1';
-        const exp = Math.log10(d);
-        if (Number.isInteger(exp)) {
-          return '10' + toSuper(exp);
-        }
-        return '';
-      }));
-
-  // Axis labels
-  g.append('text')
-    .attr('class', 'axis-label')
-    .attr('text-anchor', 'middle')
-    .attr('transform', `translate(${-48},${innerH/2}) rotate(-90)`)
-    .text('Φₘ — densité de flux (W/kg)');
-
-  g.append('text')
-    .attr('class', 'axis-label')
-    .attr('text-anchor', 'middle')
-    .attr('x', innerW / 2)
-    .attr('y', innerH + 44)
-    .text('Temps cosmologique');
-
-  // Phase transition lines (MEP critical points)
-  transitions.forEach(t => {
-    g.append('line')
-      .attr('class', 'phase-line')
-      .attr('x1', xScale(t.age))
-      .attr('x2', xScale(t.age))
-      .attr('y1', 0)
-      .attr('y2', innerH);
-
-    g.append('text')
-      .attr('class', 'phase-label')
-      .attr('x', xScale(t.age))
-      .attr('y', innerH - 8)
-      .attr('text-anchor', 'end')
-      .attr('transform', `rotate(-90, ${xScale(t.age)}, ${innerH - 8})`)
-      .attr('dx', 8)
-      .text(t.label);
-  });
-
-  // Build the complexity curve — smoothly interpolated through the iconic Chaisson points
-  const curvePoints = [
-    { age: 14,    phi: 1e-6 },
-    { age: 12,    phi: 1e-6 },
-    { age: 10,    phi: 3e-6 },
-    { age: 8,     phi: 1e-5 },
-    { age: 6,     phi: 5e-5 },
-    { age: 5,     phi: 2e-4 },
-    { age: 4,     phi: 7e-3 },
-    { age: 3,     phi: 0.1 },
-    { age: 1.5,   phi: 0.7 },
-    { age: 0.5,   phi: 4 },
-    { age: 0.2,   phi: 10 },
-    { age: 0.01,  phi: 50 },
-    { age: 0.0003, phi: 200 },
-    { age: 0.00001, phi: 1800 }
-  ];
-
-  const line = d3.line()
-    .x(d => xScale(d.age))
-    .y(d => yScale(d.phi))
-    .curve(d3.curveCatmullRom.alpha(0.5));
-
-  const area = d3.area()
-    .x(d => xScale(d.age))
-    .y0(innerH)
-    .y1(d => yScale(d.phi))
-    .curve(d3.curveCatmullRom.alpha(0.5));
-
-  // Area
-  const areaPath = g.append('path')
-    .datum(curvePoints)
-    .attr('class', 'complexity-area')
-    .attr('d', area);
-
-  // Line with draw-in animation
-  const path = g.append('path')
-    .datum(curvePoints)
-    .attr('class', 'complexity-path')
-    .attr('d', line);
-
-  const totalLength = path.node().getTotalLength();
-  path
-    .attr('stroke-dasharray', totalLength)
-    .attr('stroke-dashoffset', totalLength)
-    .transition()
-    .duration(2500)
-    .delay(400)
-    .ease(d3.easeCubicInOut)
-    .attr('stroke-dashoffset', 0);
-
-  areaPath
-    .style('opacity', 0)
-    .transition()
-    .duration(1500)
-    .delay(1800)
-    .style('opacity', 0.4);
-
-  // System nodes
-  const nodeGroup = g.selectAll('.system-node')
-    .data(systems)
-    .enter().append('g')
-    .attr('class', 'system-node')
-    .attr('transform', d => `translate(${xScale(d.age)},${yScale(d.phi)})`)
-    .style('opacity', 0);
-
-  nodeGroup.append('circle')
-    .attr('class', 'halo pulsing')
-    .attr('r', 12);
-
-  nodeGroup.append('circle')
-    .attr('class', 'core')
-    .attr('r', 5);
-
-  // Smart label placement
-  const labelOffsets = {
-    "Galaxies":       { dx: 12,  dy: 4 },
-    "Étoiles":        { dx: 12,  dy: 4 },
-    "Planètes":       { dx: -8,  dy: -14, anchor: 'end' },
-    "Plantes":        { dx: 12,  dy: -8 },
-    "Animaux":        { dx: -8,  dy: -14, anchor: 'end' },
-    "Société":        { dx: -8,  dy: -14, anchor: 'end' },
-    "IA / Compute":   { dx: -8,  dy: 18,  anchor: 'end' }
-  };
-
-  nodeGroup.append('text')
-    .attr('class', 'system-label')
-    .attr('x', d => labelOffsets[d.name].dx)
-    .attr('y', d => labelOffsets[d.name].dy)
-    .attr('text-anchor', d => labelOffsets[d.name].anchor || 'start')
-    .text(d => d.label);
-
-  nodeGroup.append('text')
-    .attr('class', 'system-value')
-    .attr('x', d => labelOffsets[d.name].dx)
-    .attr('y', d => labelOffsets[d.name].dy + 12)
-    .attr('text-anchor', d => labelOffsets[d.name].anchor || 'start')
-    .text(d => 'Φₘ ≈ ' + formatPhi(d.phi) + ' W/kg');
-
-  // Stagger-appear nodes
-  nodeGroup
-    .transition()
-    .duration(600)
-    .delay((d, i) => 400 + i * 320)
-    .style('opacity', 1);
-
-  // Interactivity
-  nodeGroup
-    .on('mouseenter', function(event, d) {
-      d3.select(this).select('.core').transition().duration(200).attr('r', 7);
-      d3.select(this).select('.halo').transition().duration(200).attr('r', 18);
-
-      tooltip.innerHTML = `
-        <div class="tooltip-title">${d.label}</div>
-        <div class="tooltip-meta">${d.age < 0.001 ? 'présent' : d.age + ' Gya'} &nbsp;·&nbsp; Φₘ ≈ ${formatPhi(d.phi)} W/kg</div>
-        <div class="tooltip-body">${d.desc}</div>
-      `;
-      tooltip.classList.add('active');
-    })
-    .on('mousemove', function(event) {
-      const rect = container.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      const tw = tooltip.offsetWidth;
-      const th = tooltip.offsetHeight;
-      let tx = x + 18;
-      let ty = y - th - 12;
-      if (tx + tw > container.clientWidth) tx = x - tw - 18;
-      if (ty < 0) ty = y + 18;
-      tooltip.style.left = tx + 'px';
-      tooltip.style.top = ty + 'px';
-    })
-    .on('mouseleave', function() {
-      d3.select(this).select('.core').transition().duration(200).attr('r', 5);
-      d3.select(this).select('.halo').transition().duration(200).attr('r', 12);
-      tooltip.classList.remove('active');
-    });
-}
-
-function formatPhi(v) {
-  if (v >= 1) return v.toLocaleString('fr-FR');
-  if (v >= 0.01) return v.toFixed(2);
-  return v.toExponential(1).replace('e', '·10').replace('+', '').replace(/·10(-?\d+)/, (_, exp) => '·10' + toSuper(parseInt(exp)));
-}
-
-function toSuper(n) {
-  const supers = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-  return String(n).split('').map(c => supers[c] || c).join('');
-}
-
-render();
-window.addEventListener('resize', () => {
-  clearTimeout(window._resizeT);
-  window._resizeT = setTimeout(render, 150);
-});
-</script>
-
+  <footer class="site-footer page-width">
+    <div><a class="brand" href="/">maldoju<span>.</span></a><p>Le site personnel de Julien Maldonato.<br>Publications et expériences en accès libre.</p></div>
+    <nav aria-label="Liens complémentaires"><a href="/observatoire">L’observatoire précédent</a><a href="#sources">Sources</a><a href="#page-title">Revenir en haut <span aria-hidden="true">↑</span></a></nav>
+  </footer>
 </body>
 </html>

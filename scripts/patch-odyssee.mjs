@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 
 // Prépare un Worker local. Ce script n'effectue aucune requête ni publication.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [input, output] = process.argv.slice(2);
+const [input, output, manifestFile = 'edge/numero-01-manifest.json'] = process.argv.slice(2);
 if (!input || !output || resolve(input) === resolve(output)) {
-  throw new Error('Usage : node scripts/patch-odyssee.mjs worker-actuel.mjs worker-prepare.mjs');
+  throw new Error('Usage : node scripts/patch-odyssee.mjs worker-actuel.mjs worker-prepare.mjs [manifeste.json]');
 }
 const source = await readFile(input, 'utf8');
-const manifest = JSON.parse(await readFile(resolve(root, 'edge/numero-01-manifest.json'), 'utf8'));
+const manifest = JSON.parse(await readFile(resolve(root, manifestFile), 'utf8'));
 const mapPattern = /^const pages = (\{.*\});$/m;
 const match = source.match(mapPattern);
 if (!match) throw new Error('Table pages inconnue : examiner le Worker avant modification.');
@@ -26,9 +26,12 @@ for (const item of manifest.resources) {
 let patched = source.replace(mapPattern, () => `const pages = ${JSON.stringify(pages)};`);
 const aliasPattern = /^const pageAliases = new Set\(\[([^\]]*)\]\);$/m;
 if (!aliasPattern.test(patched)) throw new Error('Liste des redirections inconnue.');
-patched = patched.replace(aliasPattern, (line, values) => {
-  if (values.includes(manifest.canonicalPath)) return line;
-  return `const pageAliases = new Set([${values},${JSON.stringify(manifest.canonicalPath)}]);`;
-});
+for (const canonical of manifest.canonicalPaths || [manifest.canonicalPath]) {
+  if (!canonical || canonical === '/') continue;
+  patched = patched.replace(aliasPattern, (line, values) => {
+    if (values.includes(canonical)) return line;
+    return `const pageAliases = new Set([${values},${JSON.stringify(canonical)}]);`;
+  });
+}
 await writeFile(output, patched);
 console.log(JSON.stringify({ output, resources: manifest.resources.length, canonicalPath: manifest.canonicalPath }));
