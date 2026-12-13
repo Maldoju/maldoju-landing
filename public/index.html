@@ -19,6 +19,7 @@
   <meta property="og:image" content="https://maldoju.com/robustesse/couverture.png">
   <meta property="og:image:alt" content="Deux prairies simulées, formées de colonies lumineuses : croissance rapide et réserves avec diversité.">
   <link rel="stylesheet" href="/robustesse/home.css">
+  <style>@media(max-width:900px){.main-nav .nav-lumiere{display:none}}.intro-copy .text-action{vertical-align:middle}@media(max-width:410px){.site-header .header-inner,.site-header .main-nav{gap:10px}}@media(max-width:355px){.site-header .brand{font-size:23px}.site-header .main-nav{font-size:9px}.site-header .header-inner{gap:7px}}</style>
   <script type="module" src="/robustesse/app.mjs"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Maldoju","url":"https://maldoju.com/","inLanguage":"fr","author":{"@type":"Person","name":"Julien Maldonato"},"description":"Un laboratoire interactif des systèmes complexes, en accès libre."}</script>
 </head>
@@ -30,9 +31,10 @@
       <nav class="main-nav" aria-label="Navigation principale">
         <a href="#simulateur">Expérimenter</a>
         <a href="#comprendre">Comprendre</a>
+        <a class="nav-lumiere" href="/lumiere/">La forme de l’espace</a>
         <a class="nav-edition" href="/complexite/01-ia-limites-abondance">Le numéro 01 <span aria-hidden="true">↗</span></a>
       </nav>
-      <span class="access-label">Accès libre</span>
+      <a class="access-label" href="/helix" style="text-decoration:none;color:#80f4d8;border-color:#76dfc282;white-space:nowrap" aria-label="Jouer à Hélix">Jouer à Hélix</a>
     </div>
   </header>
 
@@ -44,7 +46,9 @@
       </div>
       <div class="intro-copy">
         <p>Faites naître des colonies, changez leur apport d’énergie et provoquez des chocs. Ces deux prairies traversent les mêmes perturbations. Observez ce que leurs réserves et leur diversité changent à leur histoire.</p>
+        <p style="margin-bottom:18px"><a href="/robustesse/atlas" style="color:#a7ead5;text-underline-offset:5px">Explorer l’atlas de la robustesse et ses résultats ↗</a></p>
         <button class="text-action" id="tour-start" type="button"><span class="round-play" aria-hidden="true">›</span> Me guider dans l’expérience</button>
+        <a class="text-action" href="/drift" style="color:#8fe5ce;margin-left:clamp(10px,2.1vw,26px);gap:5px;white-space:nowrap">Explorer Drift <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
@@ -194,8 +198,20 @@
       </section>
     </section>
 
+    <section class="page-width" aria-labelledby="atlas-invite-title" style="padding-top:32px;padding-bottom:24px">
+      <a class="featured-reading" href="/robustesse/atlas" style="background:linear-gradient(112deg,#102b30,#181e32);border-color:#8ce4ca70">
+        <span class="reading-index" aria-hidden="true">12</span>
+        <div><p class="eyebrow" style="color:#8ce4ca">L’expérience factorielle · Données ouvertes</p><h2 id="atlas-invite-title" style="font:inherit;font-size:clamp(22px,3vw,34px);line-height:1.15;margin:6px 0 12px">L’atlas de la robustesse</h2><p>Changez séparément la diversité, le stockage et le seuil de reproduction. Explorez les régimes où chaque choix aide, ses limites et les contre-exemples mesurés.</p></div>
+        <span class="reading-arrow" aria-hidden="true">↗</span>
+      </a>
+    </section>
+
     <section class="explorations page-width" aria-labelledby="explorations-title">
       <div class="explorations-heading"><p class="eyebrow">Continuer à explorer</p><h2 id="explorations-title">Le vivant ouvre d’autres chemins.</h2></div>
+      <a class="featured-reading" href="/drift" style="margin-bottom:14px;background:linear-gradient(112deg,#0b2529,#0b1921);border-color:#86ead053"><span class="reading-index" aria-hidden="true"><img src="/drift/mini.jpg" width="72" height="72" loading="lazy" decoding="async" alt="" style="display:block;border-radius:50%;object-fit:cover"></span><div><p class="eyebrow" style="color:#86ead0">Simulation interactive · Évolution</p><h3>Drift, l’évolution cellule par cellule</h3><p>Suivez un groupe qui se déplace sans chef. Coupez la lumière pendant six secondes et comparez la population à celle d’un monde témoin resté éclairé.</p></div><span class="reading-arrow" aria-hidden="true">↗</span></a>
+      <a class="featured-reading" href="/lumiere/" style="margin-bottom:14px;background:linear-gradient(112deg,#061a1c,#09171c);border-color:#92e0c34d"><span class="reading-index" aria-hidden="true"><img src="/lumiere/assets/lumiere.webp" width="72" height="72" loading="lazy" decoding="async" alt="" style="display:block;border-radius:50%;object-fit:cover;object-position:88% 50%"></span><div><p class="eyebrow" style="color:#92e0c3">Géométrie spectrale · Récit interactif</p><h3>La forme de l’espace</h3><p>Deux espaces admettent les mêmes fréquences de lumière, alors que l’un a onze fois le volume de l’autre. Comparez leurs spectres et écoutez les quatre premiers modes.</p></div><span class="reading-arrow" aria-hidden="true">↗</span></a>
+      <a class="featured-reading" href="/helix#evolution" style="margin-bottom:14px;background:linear-gradient(112deg,#0d292e,#0c1929);border-color:#71dac03d"><span class="reading-index" aria-hidden="true"><img src="/helix/anneau.webp" width="72" height="72" loading="lazy" alt="" style="display:block;border-radius:50%"></span><div><p class="eyebrow" style="color:#80f4d8">Jeu de simulation · Accès libre</p><h3>Hélix, la mémoire du vivant</h3><p>Deux colonies affrontent les mêmes éclipses. Une seule peut évoluer. Suivez leurs lignées pendant huit saisons et découvrez celles qui survivent à la nuit.</p></div><span class="reading-arrow" aria-hidden="true">↗</span></a>
+      <a class="featured-reading" href="/le-vertige-du-savoir" style="margin-bottom:14px;background:linear-gradient(112deg,#06162e,#182441);border-color:#ffb56f55"><span class="reading-index" aria-hidden="true"><img src="/le-vertige-du-savoir/mini.webp" width="72" height="72" loading="lazy" alt="" style="display:block;border-radius:50%;object-fit:cover"></span><div><p class="eyebrow" style="color:#ffb56f">Essai interactif · Science et IA</p><h3>Le vertige du savoir</h3><p>La science pourrait avancer plus vite que nous ne la comprenons. Parcourez les 1 081 modules d’une preuve et expérimentez avec les sphères de Kepler.</p></div><span class="reading-arrow" aria-hidden="true">↗</span></a>
       <a class="featured-reading" href="/complexite/01-ia-limites-abondance"><span class="reading-index">01</span><div><p class="eyebrow">Le coût de la complexité · Premier numéro</p><h3>L’IA et les limites de l’abondance</h3><p>Un essai et deux expériences pour examiner les ressources mobilisées par la croissance des usages.</p></div><span class="reading-arrow" aria-hidden="true">↗</span></a>
       <div class="exploration-links"><a href="/la-matiere-qui-voit-venir"><span>L’essai illustré</span>La matière qui voit venir <span aria-hidden="true">↗</span></a><a href="/histoire-univers-en-24-heures"><span>Une expérience du temps</span>L’Univers en 24 heures <span aria-hidden="true">↗</span></a></div>
     </section>

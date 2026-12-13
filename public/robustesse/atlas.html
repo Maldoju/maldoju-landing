@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071416">
+  <meta name="color-scheme" content="dark">
+  <title>Les frontières de la robustesse · Atlas expérimental Maldoju</title>
+  <meta name="description" content="Une expérience factorielle reproductible distingue diversité, stockage et reproduction. Explorez les régimes de robustesse, leurs limites et leurs contre-exemples.">
+  <link rel="canonical" href="https://maldoju.com/robustesse/atlas">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23071416'/%3E%3Cpath d='M8 42L24 22L37 33L48 15L58 42' stroke='%2397dfc3' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Les frontières de la robustesse">
+  <meta property="og:description" content="Un atlas calculé, douze profils et des contre-exemples. Explorez ce qui résiste, à quoi, et pendant combien de temps.">
+  <meta property="og:url" content="https://maldoju.com/robustesse/atlas">
+  <link rel="stylesheet" href="/robustesse/atlas.css">
+  <script type="module" src="/robustesse/atlas.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#carte">Aller à la carte interactive</a>
+  <header class="site-header shell">
+    <a class="brand" href="/" aria-label="Maldoju, accueil">maldoju<span>.</span></a>
+    <nav aria-label="Navigation de l’atlas">
+      <a href="#carte">L’atlas</a>
+      <a href="#mecanismes">Les facteurs</a>
+      <a href="#experience">Expérimenter</a>
+      <a href="#methode">La méthode</a>
+    </nav>
+    <a class="home-link" href="/">Le laboratoire <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="intro shell" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Maldoju · Atlas expérimental 01</p>
+        <h1 id="page-title">Les frontières<br>de la <em>robustesse.</em></h1>
+      </div>
+      <div class="intro-copy">
+        <p>La diversité des types et les règles de stockage peuvent changer la façon dont un monde traverse un choc. En faisant varier chaque paramètre séparément, cet atlas mesure les gains et recherche les contre-exemples.</p>
+        <p class="intro-foot">Moteur du 12 décembre 2026 · Expérience reproductible</p>
+      </div>
+    </section>
+
+    <div class="experiment-strip shell" aria-label="Dimensions de l’expérience">
+      <span><strong>12</strong> combinaisons de facteurs</span>
+      <span><strong id="regime-count">—</strong> régimes calculés</span>
+      <span><strong id="run-count">—</strong> observations du plan principal</span>
+      <span class="strip-source" id="seed-unit">Graines indépendantes, profils et régimes appariés</span>
+    </div>
+
+    <section class="atlas-section shell" id="carte" aria-labelledby="atlas-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 · Traverser les conditions</p><h2 id="atlas-title">Un relief de possibles</h2></div>
+        <p>Choisissez un profil, puis touchez un sommet pour examiner une sécheresse. Chaque sommet provient d’un ensemble de simulations.</p>
+      </div>
+      <div class="atlas-instrument">
+        <div class="atlas-controls">
+          <label>Types disponibles<select id="map-diversity"><option value="1">Un type central</option><option value="5" selected>Cinq types climatiques</option></select></label>
+          <label>Capacité de stockage<select id="map-capacity"><option value="1.95">1,95 · historique basse</option><option value="3">3,00 · intermédiaire</option><option value="4.6" selected>4,60 · historique haute</option></select></label>
+          <label>Seuil de reproduction<select id="map-threshold"><option value="1.4">1,40 · précoce</option><option value="2.8" selected>2,80 · tardif</option></select></label>
+          <label>Hauteur du relief<select id="map-metric"><option value="endPopulation">Population à la fin du choc</option><option value="finalPopulation">Population à +160 périodes</option><option value="longPopulation">Population à +320 périodes</option><option value="retention">Minimum relatif pendant le choc</option><option value="activity">Captation pendant le choc / témoin</option><option value="extinction">Extinction à +320 périodes</option></select></label>
+        </div>
+        <div class="terrain-stage">
+          <div class="map-caption"><span class="instrument-dot" aria-hidden="true"></span><span id="map-caption">Chargement des données calculées…</span></div>
+          <canvas id="terrain-canvas" width="1300" height="650" tabindex="0" aria-describedby="terrain-help terrain-status" aria-label="Surface expérimentale des sécheresses. Utilisez les flèches pour sélectionner un point.">La table de résultats ci-dessous contient les mêmes données.</canvas>
+          <div class="terrain-axis-note" aria-hidden="true"><span>Réduction des apports</span><span>Durée · par doublement</span></div>
+          <div class="terrain-key"><span class="color-ramp"></span><span id="terrain-scale">Des populations faibles aux populations élevées</span></div>
+          <div class="terrain-view"><button id="rotate-left" type="button" aria-label="Tourner la carte vers la gauche">↶</button><button id="rotate-right" type="button" aria-label="Tourner la carte vers la droite">↷</button><button id="reset-view" type="button">Vue initiale</button></div>
+          <p id="terrain-help" class="terrain-help">Flèches pour explorer · Touchez un sommet · Les facettes relient les moyennes mesurées.</p>
+        </div>
+        <div class="selected-regime" aria-live="polite" id="terrain-status">
+          <div><p class="eyebrow">Point sélectionné</p><h3 id="selected-title">Préparation de l’atlas</h3><p id="selected-description">Les résultats apparaîtront après le chargement du jeu de données.</p></div>
+          <div class="selected-value"><span id="selected-value">—</span><span id="selected-unit">cellules</span><small id="selected-ci">Intervalle entre graines</small></div>
+          <a class="text-link" href="#mecanismes">Comparer les douze profils <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="structural-warning" id="map-warning" hidden>Ce seuil dépasse le stock disponible après entretien. Ce profil ne peut pas se reproduire, même avec des ressources abondantes.</p>
+        <details class="data-details"><summary>Lire les points de la carte dans un tableau <span aria-hidden="true">+</span></summary><div class="table-scroll"><table id="map-table"><caption>Résultats du profil sélectionné pour chaque sécheresse</caption><thead><tr><th scope="col">Réduction</th><th scope="col">Durée</th><th scope="col">Moyenne</th><th scope="col">IC à 95 %</th></tr></thead><tbody></tbody></table></div></details>
+      </div>
+      <p class="loading-status" id="data-status" role="status">Lecture du fichier de résultats…</p>
+    </section>
+
+    <section class="mechanisms shell" id="mecanismes" aria-labelledby="mechanisms-title">
+      <div class="section-heading"><div><p class="eyebrow">02 · Séparer les mécanismes</p><h2 id="mechanisms-title">Le même choc.<br>Douze façons de le traverser.</h2></div><p>Comparer une seule paire confond les facteurs. Le plan complet fait varier chaque réglage à valeurs identiques des autres.</p></div>
+      <div class="regime-toolbar"><label>Régime étudié<select id="regime-select"><option>Chargement…</option></select></label><p id="regime-note"></p></div>
+      <div class="causal-grid">
+        <div class="profile-board">
+          <div class="board-heading"><span>Profil expérimental</span><span id="board-measure">Population en fin de choc</span></div>
+          <div id="profile-rows" class="profile-rows"><p class="placeholder">Chargement des douze combinaisons…</p></div>
+          <div class="profile-key"><span><i class="one-type"></i> Un type</span><span><i class="five-types"></i> Cinq types</span><span><i class="sterile"></i> Reproduction inaccessible</span></div>
+        </div>
+        <aside class="effects-panel" aria-labelledby="effects-title"><p class="eyebrow">Comparaisons appariées</p><h3 id="effects-title">Ce que change<br>un seul facteur</h3><p class="effects-description" id="effects-description">Chaque écart compare les mêmes graines. Le stockage est comparé entre capacités permettant toutes deux la reproduction.</p><div id="effects-list"></div><p class="small-note">Un effet dépend du régime et du critère observé. Les interactions rendent les contributions non additives.</p></aside>
+      </div>
+      <div class="mechanism-note"><span class="formula">seuil ≤ 0,9985 × capacité − 0,04</span><p>La reproduction intervient après l’entretien. Avec une capacité de 1,95 et un seuil de 2,80, elle devient impossible. Ce cas fait partie de l’expérience et reste identifiable.</p></div>
+      <div class="trajectory-panel">
+        <div class="trajectory-heading"><div><p class="eyebrow">Moyennes des trajectoires</p><h3>Le temps change le verdict.</h3></div><label>Comparer<select id="trajectory-comparison"><option value="historical">Les deux profils historiques</option><option value="D">Diversité, à stockage et seuil identiques</option><option value="C">Capacité 3,00 / 4,60, à facteurs identiques</option><option value="T">Seuil 1,40 / 2,80, à facteurs identiques</option></select></label></div>
+        <p id="trajectory-description" class="small-note"></p>
+        <div class="trajectory-legend" id="trajectory-legend"></div>
+        <canvas id="trajectory-canvas" width="1200" height="300" aria-label="Trajectoires moyennes calculées pour le régime sélectionné"></canvas>
+        <p id="trajectory-note" class="small-note"></p>
+        <div id="trajectory-regimes" class="trajectory-regimes" aria-label="Régimes dont les trajectoires sont enregistrées"></div>
+      </div>
+    </section>
+
+    <section class="counterexamples" id="contre-exemples" aria-labelledby="counterexamples-title">
+      <div class="shell">
+        <div class="section-heading"><div><p class="eyebrow">03 · Chercher ce qui contredit</p><h2 id="counterexamples-title">L’avantage a<br>des conditions.</h2></div><p>Les configurations défavorables restent visibles. Une bonne résistance immédiate peut coexister avec une moindre population plus tard.</p></div>
+        <div id="counterexample-list" class="counterexample-list"><article><span class="case-index">01</span><div><h3>Les résultats sont en cours de chargement.</h3><p>Les contre-exemples calculés s’afficheront avec leur régime et leur critère d’observation.</p></div></article></div>
+        <p class="counterexample-foot" id="validation-note"></p>
+      </div>
+    </section>
+
+    <section class="live-section shell" id="experience" aria-labelledby="live-title">
+      <div class="section-heading"><div><p class="eyebrow">04 · Rejouer le mécanisme</p><h2 id="live-title">Deux mondes<br>sous vos yeux.</h2></div><p>Les cellules affichées sont calculées par le moteur. Modifiez chaque facteur indépendamment, puis appliquez le même choc aux deux mondes.</p></div>
+      <div class="live-instrument">
+        <div class="live-toolbar"><label>Graine<input id="live-seed" type="number" min="1" max="4294967295" value="42" step="1" inputmode="numeric"></label><span class="live-clock">Période <output id="live-tick">0</output></span><button type="button" id="live-play" class="primary-button">Lancer</button><button type="button" id="live-mature">Atteindre 360</button><button type="button" id="live-reset">Recommencer</button><button type="button" id="live-share">Partager</button></div>
+        <div class="live-worlds">
+          <figure class="live-world world-a"><figcaption><span class="world-letter">A</span><h3>Profil A</h3><span class="world-pop" id="live-pop-a">—</span></figcaption><div class="world-controls"><label>Types<select id="live-d-a"><option value="1" selected>1</option><option value="5">5</option></select></label><label>Capacité<select id="live-c-a"><option value="1.95" selected>1,95</option><option value="3">3,00</option><option value="4.6">4,60</option></select></label><label>Seuil<select id="live-t-a"><option value="1.4" selected>1,40</option><option value="2.8">2,80</option></select></label></div><canvas id="world-a" width="840" height="600" aria-label="État calculé du profil A"></canvas><div class="world-readings"><span>Réserve moyenne <output id="live-reserve-a">—</output></span><span>Types présents <output id="live-types-a">—</output></span></div><p class="world-warning" id="live-warning-a" hidden>Reproduction impossible à ce seuil.</p></figure>
+          <figure class="live-world world-b"><figcaption><span class="world-letter">B</span><h3>Profil B</h3><span class="world-pop" id="live-pop-b">—</span></figcaption><div class="world-controls"><label>Types<select id="live-d-b"><option value="1">1</option><option value="5" selected>5</option></select></label><label>Capacité<select id="live-c-b"><option value="1.95">1,95</option><option value="3">3,00</option><option value="4.6" selected>4,60</option></select></label><label>Seuil<select id="live-t-b"><option value="1.4">1,40</option><option value="2.8" selected>2,80</option></select></label></div><canvas id="world-b" width="840" height="600" aria-label="État calculé du profil B"></canvas><div class="world-readings"><span>Réserve moyenne <output id="live-reserve-b">—</output></span><span>Types présents <output id="live-types-b">—</output></span></div><p class="world-warning" id="live-warning-b" hidden>Reproduction impossible à ce seuil.</p></figure>
+        </div>
+        <div class="live-environment"><label>Variabilité du milieu<select id="live-variability"><option value="0">Stable · 0</option><option value="0.25" selected>Modérée · 0,25</option><option value="0.85">Forte · 0,85</option></select></label><div class="live-shocks"><button type="button" id="live-drought">Sécheresse −85 % · 80 périodes</button><button type="button" id="live-heat">Canicule · 65 périodes</button><button type="button" id="live-cutoff">Coupure · 600 périodes</button></div></div>
+        <div class="live-status" id="live-status" role="status">Les mondes partagent leur terrain et leur budget initial. Chaque changement de réglage recommence la comparaison.</div>
+        <div class="history-area"><div class="history-heading"><h3>La population au fil des périodes</h3><div class="curve-legend"><span class="curve-a">Profil A</span><span class="curve-b">Profil B</span><span>Zones colorées · chocs</span></div></div><canvas id="live-history" width="1200" height="260" aria-label="Historique des populations des profils A et B"></canvas><p class="small-note">Cette paire de trajectoires illustre un mécanisme sur une graine. Les résultats statistiques de l’atlas reposent sur plusieurs graines.</p></div>
+      </div>
+    </section>
+
+    <section class="method-section shell" id="methode" aria-labelledby="method-title">
+      <div class="section-heading"><div><p class="eyebrow">05 · Ouvrir l’expérience</p><h2 id="method-title">Chaque résultat<br>peut être refait.</h2></div><p>Le protocole, le moteur, les mesures et les graines sont accessibles. Les graphiques exposent des propriétés de ce modèle, sans validation empirique d’une loi du vivant.</p></div>
+      <div class="method-columns"><div><h3>Ce qui reste identique</h3><p>Le terrain, les ressources et les réserves initiales, les coûts physiologiques et les tirages de mortalité sont appariés par graine. La captation, le stockage et la reproduction suivent le même moteur. Agrandir la capacité n’offre aucune réserve initiale. Son coût de construction n’est pas modélisé; seul le stock détenu accroît l’entretien.</p><h3>Ce que « diversité » signifie ici</h3><p>Le mélange de cinq optima climatiques est comparé au type central. Les monocultures de contrôle permettent d’examiner l’effet de leur composition. Les descendants peuvent muter selon la règle documentée du moteur.</p></div><div><h3>Des critères distincts</h3><p>Le minimum relatif décrit le creux d’une population, naissances comprises. La population absolue, la captation, l’extinction et la récupération décrivent d’autres propriétés. Aucun score unique ne choisit le gagnant.</p><h3>La portée des intervalles</h3><p id="method-uncertainty">Les intervalles résument la variabilité entre graines du simulateur. Ils ne mesurent ni l’incertitude sur ses règles, ni l’incertitude d’une prévision réelle. Les contrastes utilisent un bootstrap par graines; les fréquences d’extinction utilisent un intervalle de Wilson.</p></div></div>
+      <details class="protocol-details"><summary>Consulter le protocole et les paramètres <span aria-hidden="true">+</span></summary><div id="protocol-content"><p>Chargement du protocole…</p></div></details>
+      <div class="download-row"><a id="download-results" href="/robustesse/data/factorial-results.json" download>Résultats JSON <span>↓</span></a><a id="download-raw" href="/robustesse/data/factorial-raw.csv" download>Observations par graine · CSV <span>↓</span></a><a id="download-protocol" href="https://github.com/Maldoju/maldoju-landing/blob/main/docs/experience-factorielle-protocole.md" target="_blank" rel="noopener">Protocole <span>↗</span></a><a href="https://github.com/Maldoju/maldoju-landing" target="_blank" rel="noopener">Code et reproduction <span>↗</span></a></div>
+      <p class="source-note">Point de départ <a href="https://github.com/Maldoju/maldoju-landing/commit/a9b0315980f39507a6ffd9891e65f4129b9d572b" target="_blank" rel="noopener">a9b0315 · 12 décembre 2026</a>. Les limites et contre-exemples font partie du résultat.</p>
+    </section>
+  </main>
+  <footer class="site-footer shell"><a class="brand" href="/">maldoju<span>.</span></a><p>Un laboratoire personnel de Julien Maldonato.<br>Accès libre. Modèle exploratoire.</p><a href="#page-title">Revenir au début ↑</a></footer>
+  <noscript><p class="no-script shell">L’atlas interactif nécessite JavaScript. Le <a href="https://github.com/Maldoju/maldoju-landing">dépôt public</a> contient le protocole et les données de l’expérience.</p></noscript>
+</body>
+</html>

@@ -26,7 +26,7 @@ export const STRATEGIES = Object.freeze({
 });
 
 export const MODEL_INFO = Object.freeze({
-  version: '1.0.0', dimensions: 'grille torique : les bords opposés se rejoignent',
+  version: '1.1.0', dimensions: 'grille torique : les bords opposés se rejoignent',
   units: 'unités de ressources conventionnelles, sans équivalence en joules',
   step: 'une période abstraite, sans équivalence en jour ou en seconde',
   reserve: 'stock interne accumulé ; même stock initial par cellule dans les deux mondes',
@@ -34,6 +34,7 @@ export const MODEL_INFO = Object.freeze({
   connections: 'diffusion locale des ressources et dispersion des descendants ; ce paramètre ne représente pas un réseau économique',
   energyBalance: 'ressources + réserves + coût incorporé des cellules = état initial + apports − dissipation',
   comparison: 'les stratégies regroupent plusieurs traits ; leur écart ne peut être attribué à la seule diversité',
+  independentTraits: 'capacity, threshold, speciesPool et mutationRate peuvent être réglés séparément ; les valeurs absentes conservent le comportement historique',
 });
 
 const INPUT = 0.028;
@@ -63,6 +64,16 @@ function noise(seed, i, tick = 0, salt = 0) {
   x = Math.imul(x ^ x >>> 15, 0x846ca68b);
   return ((x ^ x >>> 16) >>> 0) / 4294967296;
 }
+function optionalFinite(value, previous, low, high) {
+  const candidate = value === undefined ? previous : value;
+  if (candidate == null) return null;
+  return finite(candidate, null, low, high);
+}
+function validatedPool(pool) {
+  if (!Array.isArray(pool)) return null;
+  const valid = [...new Set(pool.filter(n => Number.isInteger(n) && n >= 1 && n <= 5))];
+  return valid.length ? valid : null;
+}
 function settings(options = {}, previous = {}) {
   return {
     flux: finite(options.flux ?? previous.flux, 1, 0, 2.5),
@@ -70,18 +81,24 @@ function settings(options = {}, previous = {}) {
     connections: finite(options.connections ?? previous.connections, 0.7, 0, 1),
     reserve: finite(options.reserve ?? previous.reserve, 1, 0, 2),
     diversity: Math.round(finite(options.diversity ?? previous.diversity, 5, 1, 5)),
+    // Experimental overrides remain null on the historical interface.
+    capacity: optionalFinite(options.capacity, previous.capacity, 0.8, 12),
+    threshold: optionalFinite(options.threshold, previous.threshold, 0.9, 12),
+    mutationRate: finite(options.mutationRate ?? previous.mutationRate, 0.018, 0, 1),
+    speciesPool: validatedPool(options.speciesPool ?? previous.speciesPool),
   };
 }
 function traits(world) {
   const s = STRATEGIES[world.strategy], r = world.params.reserve;
   return {
     ...s,
-    capacity: s.capacityBase + s.capacityReserve * r,
-    threshold: s.thresholdBase + s.thresholdReserve * r,
+    capacity: world.params.capacity ?? (s.capacityBase + s.capacityReserve * r),
+    threshold: world.params.threshold ?? (s.thresholdBase + s.thresholdReserve * r),
     birthCost: BODY + NEWBORN_RESERVE + s.buildCost,
   };
 }
 function speciesList(world) {
+  if (world.params.speciesPool) return world.params.speciesPool;
   if (world.strategy === 'yield') return [3];
   return [[3],[2,4],[1,3,5],[1,2,4,5],[1,2,3,4,5]][world.params.diversity - 1];
 }
@@ -136,7 +153,7 @@ export function createWorld(options = {}) {
     }
   }
   // Les petites grilles conservent au moins une cellule avec le même emplacement.
-  if (!count(world)) {const i=Math.floor(size/2);world.cells[i]=3;world.energy[i]=INITIAL_RESERVE;}
+  if (!count(world)) {const i=Math.floor(size/2);world.cells[i]=world.params.speciesPool ? species[0] : 3;world.energy[i]=INITIAL_RESERVE;}
   world.initialEnergy=totalEnergy(world);
   world.initialPopulation=count(world);
   return world;
@@ -243,7 +260,7 @@ export function stepWorld(world, overrides = {}) {
     const i=(q+start)%n,j=targets[i];
     if(j<0||world.cells[j]||world.energy[i]<profile.birthCost)continue;
     let type=world.cells[i];
-    if(!allowed.includes(type)||noise(world.seed,i,world.tick,5279)<0.018)type=allowed[Math.floor(noise(world.seed,i,world.tick,5867)*allowed.length)];
+    if(!allowed.includes(type)||noise(world.seed,i,world.tick,5279)<p.mutationRate)type=allowed[Math.floor(noise(world.seed,i,world.tick,5867)*allowed.length)];
     world.energy[i]-=profile.birthCost;
     world.cells[j]=type;world.energy[j]=NEWBORN_RESERVE;world.ages[j]=0;world.lastBirths[j]=1;
     last.births++;last.dissipation+=profile.buildCost;

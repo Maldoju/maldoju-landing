@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-13",
+  "canonicalPaths": [
+    "/robustesse/atlas"
+  ],
+  "resources": [
+    {
+      "path": "/",
+      "file": "public/index.html",
+      "mime": "text/html; charset=utf-8",
+      "bytes": 24938,
+      "digest": "ad8387b3e7b196b13e27895054be7d954fb81eacc7a88e8e7ccfa1ea92c7891d",
+      "key": "edition/ad8387b3e7b196b13e27895054be7d954fb81eacc7a88e8e7ccfa1ea92c7891d"
+    },
+    {
+      "path": "/robustesse/home.html",
+      "file": "public/robustesse/home.html",
+      "mime": "text/html; charset=utf-8",
+      "bytes": 24938,
+      "digest": "ad8387b3e7b196b13e27895054be7d954fb81eacc7a88e8e7ccfa1ea92c7891d",
+      "key": "edition/ad8387b3e7b196b13e27895054be7d954fb81eacc7a88e8e7ccfa1ea92c7891d"
+    },
+    {
+      "path": "/sitemap.xml",
+      "file": "public/sitemap.xml",
+      "mime": "application/xml; charset=utf-8",
+      "bytes": 1141,
+      "digest": "7ec3fa111ece9435a8ffb575715dfbc758930d154519ccd1dd161bbf997a5a3b",
+      "key": "edition/7ec3fa111ece9435a8ffb575715dfbc758930d154519ccd1dd161bbf997a5a3b"
+    },
+    {
+      "path": "/robustesse/atlas",
+      "file": "public/robustesse/atlas.html",
+      "mime": "text/html; charset=utf-8",
+      "bytes": 18568,
+      "digest": "0e6bf51551c0292b34bccc252956270f9188ceea7ed987b1179cbd61bb220ee3",
+      "key": "edition/0e6bf51551c0292b34bccc252956270f9188ceea7ed987b1179cbd61bb220ee3"
+    },
+    {
+      "path": "/robustesse/atlas.html",
+      "file": "public/robustesse/atlas.html",
+      "mime": "text/html; charset=utf-8",
+      "bytes": 18568,
+      "digest": "0e6bf51551c0292b34bccc252956270f9188ceea7ed987b1179cbd61bb220ee3",
+      "key": "edition/0e6bf51551c0292b34bccc252956270f9188ceea7ed987b1179cbd61bb220ee3"
+    },
+    {
+      "path": "/robustesse/atlas.css",
+      "file": "public/robustesse/atlas.css",
+      "mime": "text/css; charset=utf-8",
+      "bytes": 32758,
+      "digest": "fe030eaa1c82e20ece576bc3fe691ef81e3e04e77a817c4b8e9e24e65148001c",
+      "key": "edition/fe030eaa1c82e20ece576bc3fe691ef81e3e04e77a817c4b8e9e24e65148001c"
+    },
+    {
+      "path": "/robustesse/atlas.mjs",
+      "file": "public/robustesse/atlas.mjs",
+      "mime": "application/javascript; charset=utf-8",
+      "bytes": 49701,
+      "digest": "f3b3342cd076c24e9dd8a6647162b090584f055f41ac95127b19fb6d1553729a",
+      "key": "edition/f3b3342cd076c24e9dd8a6647162b090584f055f41ac95127b19fb6d1553729a"
+    },
+    {
+      "path": "/robustesse/engine.mjs",
+      "file": "public/robustesse/engine.mjs",
+      "mime": "application/javascript; charset=utf-8",
+      "bytes": 16572,
+      "digest": "cc00514113a6d1996ad1ae94fc680baebe3a8d7b7b134fda77fcac5a8404bc77",
+      "key": "edition/cc00514113a6d1996ad1ae94fc680baebe3a8d7b7b134fda77fcac5a8404bc77"
+    },
+    {
+      "path": "/robustesse/factorial-model.mjs",
+      "file": "public/robustesse/factorial-model.mjs",
+      "mime": "application/javascript; charset=utf-8",
+      "bytes": 2392,
+      "digest": "cf4f7583162df9e34816c9b2f502118996fcd2b209cd3ef64d04a79fdfd54ac8",
+      "key": "edition/cf4f7583162df9e34816c9b2f502118996fcd2b209cd3ef64d04a79fdfd54ac8"
+    },
+    {
+      "path": "/robustesse/data/factorial-results.json",
+      "file": "public/robustesse/data/factorial-results.json",
+      "mime": "application/json; charset=utf-8",
+      "bytes": 917985,
+      "digest": "7e079a357f4605875ba4e80d5589a7deced09acde5d25b8caf39ae21c6a9a2dc",
+      "key": "edition/7e079a357f4605875ba4e80d5589a7deced09acde5d25b8caf39ae21c6a9a2dc"
+    },
+    {
+      "path": "/robustesse/data/factorial-manifest.json",
+      "file": "public/robustesse/data/factorial-manifest.json",
+      "mime": "application/json; charset=utf-8",
+      "bytes": 6393,
+      "digest": "6ccdd8a0960f24a3519c1295631307669d48cca3c0915767865456d3630918ca",
+      "key": "edition/6ccdd8a0960f24a3519c1295631307669d48cca3c0915767865456d3630918ca"
+    },
+    {
+      "path": "/robustesse/data/factorial-raw.csv",
+      "file": "public/robustesse/data/factorial-raw.csv",
+      "mime": "text/csv; charset=utf-8",
+      "bytes": 2401027,
+      "digest": "9b1368a07985ce4afed3518fe11ac5e13f3da8354c3941d282a885a0b7e307d5",
+      "key": "edition/9b1368a07985ce4afed3518fe11ac5e13f3da8354c3941d282a885a0b7e307d5"
+    },
+    {
+      "path": "/robustesse/data/original-engine.mjs",
+      "file": "public/robustesse/data/original-engine.mjs",
+      "mime": "application/javascript; charset=utf-8",
+      "bytes": 15444,
+      "digest": "30bc2a913bd23c4f4261dafe9f43a6eadd095b450521df51a32a8360abd9d170",
+      "key": "edition/30bc2a913bd23c4f4261dafe9f43a6eadd095b450521df51a32a8360abd9d170"
+    }
+  ]
+}

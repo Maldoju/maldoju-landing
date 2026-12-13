@@ -12,7 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
+      - name: Restore and verify published experimental data
+        run: node scripts/restore-experiment-data.mjs
+      - name: Verify the simulation and its experimental protocol
+        run: node --test tests/*.test.mjs
       - run: npm install -g wrangler
       - uses: cloudflare/wrangler-action@v3
         with:

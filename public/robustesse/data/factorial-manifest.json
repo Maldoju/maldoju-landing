@@ -1,0 +1,142 @@
+{
+  "experiment": "maldoju-factorial-2026-12-13",
+  "sourceCommit": "a9b0315980f39507a6ffd9891e65f4129b9d572b",
+  "command": "node scripts/factorial-experiment.mjs --workers 4",
+  "node": "v24.24.0",
+  "finishedPhases": [
+    "main",
+    "validation",
+    "size-sensitivity",
+    "controls",
+    "counterexample-validation",
+    "diversity-validation"
+  ],
+  "checkpointAttestations": [
+    {
+      "phase": "main",
+      "attestation": {
+        "kind": "explicit-compatibility-attestation-for-initial-run",
+        "date": "2026-12-13",
+        "reason": "This run began before automatic provenance sealing was added. Equations, timeline(), runBlock(), factor levels and seeds remained unchanged. Only MODEL_INFO metadata in the engine, aggregation/reporting, provenance checks, and later targeted phases were added during the run.",
+        "engineAtLaunchSha": "bc1f7f0ce9a9f27d112950957c5b80997188c1c87f3c1ef73652b26b91e82d73",
+        "engineFinalSha": "cc00514113a6d1996ad1ae94fc680baebe3a8d7b7b134fda77fcac5a8404bc77",
+        "engineWithoutModelInfoSha": "403313910eb23452bd35124d0e0b603138643ceb357f1dbb56ab7be5bbbbc835",
+        "changesToModelInfo": [
+          "version: 1.0.0 to 1.1.0",
+          "added independentTraits descriptive field"
+        ],
+        "notOriginallySealed": true
+      }
+    },
+    {
+      "phase": "validation",
+      "attestation": {
+        "kind": "explicit-compatibility-attestation-for-initial-run",
+        "date": "2026-12-13",
+        "reason": "This run began before automatic provenance sealing was added. Equations, timeline(), runBlock(), factor levels and seeds remained unchanged. Only MODEL_INFO metadata in the engine, aggregation/reporting, provenance checks, and later targeted phases were added during the run.",
+        "engineAtLaunchSha": "bc1f7f0ce9a9f27d112950957c5b80997188c1c87f3c1ef73652b26b91e82d73",
+        "engineFinalSha": "cc00514113a6d1996ad1ae94fc680baebe3a8d7b7b134fda77fcac5a8404bc77",
+        "engineWithoutModelInfoSha": "403313910eb23452bd35124d0e0b603138643ceb357f1dbb56ab7be5bbbbc835",
+        "changesToModelInfo": [
+          "version: 1.0.0 to 1.1.0",
+          "added independentTraits descriptive field"
+        ],
+        "notOriginallySealed": true
+      }
+    },
+    {
+      "phase": "size-sensitivity",
+      "attestation": {
+        "kind": "explicit-compatibility-attestation-for-initial-run",
+        "date": "2026-12-13",
+        "reason": "This run began before automatic provenance sealing was added. Equations, timeline(), runBlock(), factor levels and seeds remained unchanged. Only MODEL_INFO metadata in the engine, aggregation/reporting, provenance checks, and later targeted phases were added during the run.",
+        "engineAtLaunchSha": "bc1f7f0ce9a9f27d112950957c5b80997188c1c87f3c1ef73652b26b91e82d73",
+        "engineFinalSha": "cc00514113a6d1996ad1ae94fc680baebe3a8d7b7b134fda77fcac5a8404bc77",
+        "engineWithoutModelInfoSha": "403313910eb23452bd35124d0e0b603138643ceb357f1dbb56ab7be5bbbbc835",
+        "changesToModelInfo": [
+          "version: 1.0.0 to 1.1.0",
+          "added independentTraits descriptive field"
+        ],
+        "notOriginallySealed": true
+      }
+    },
+    {
+      "phase": "controls",
+      "attestation": {
+        "kind": "explicit-compatibility-attestation-for-initial-run",
+        "date": "2026-12-13",
+        "reason": "This run began before automatic provenance sealing was added. Equations, timeline(), runBlock(), factor levels and seeds remained unchanged. Only MODEL_INFO metadata in the engine, aggregation/reporting, provenance checks, and later targeted phases were added during the run.",
+        "engineAtLaunchSha": "bc1f7f0ce9a9f27d112950957c5b80997188c1c87f3c1ef73652b26b91e82d73",
+        "engineFinalSha": "cc00514113a6d1996ad1ae94fc680baebe3a8d7b7b134fda77fcac5a8404bc77",
+        "engineWithoutModelInfoSha": "403313910eb23452bd35124d0e0b603138643ceb357f1dbb56ab7be5bbbbc835",
+        "changesToModelInfo": [
+          "version: 1.0.0 to 1.1.0",
+          "added independentTraits descriptive field"
+        ],
+        "notOriginallySealed": true
+      }
+    }
+  ],
+  "files": [
+    {
+      "file": "public/robustesse/engine.mjs",
+      "bytes": 16572,
+      "sha256": "cc00514113a6d1996ad1ae94fc680baebe3a8d7b7b134fda77fcac5a8404bc77"
+    },
+    {
+      "file": "public/robustesse/data/original-engine.mjs",
+      "bytes": 15444,
+      "sha256": "30bc2a913bd23c4f4261dafe9f43a6eadd095b450521df51a32a8360abd9d170"
+    },
+    {
+      "file": "public/robustesse/factorial-model.mjs",
+      "bytes": 2392,
+      "sha256": "cf4f7583162df9e34816c9b2f502118996fcd2b209cd3ef64d04a79fdfd54ac8"
+    },
+    {
+      "file": "scripts/factorial-experiment.mjs",
+      "bytes": 21540,
+      "sha256": "8f6289b61b5fa72aa3f2cf65f4fe4cad7721d9738627f7391a75f0141ad0a422"
+    },
+    {
+      "file": "public/robustesse/data/factorial-results.json",
+      "bytes": 917985,
+      "sha256": "7e079a357f4605875ba4e80d5589a7deced09acde5d25b8caf39ae21c6a9a2dc"
+    },
+    {
+      "file": "public/robustesse/data/factorial-raw.csv",
+      "bytes": 2401027,
+      "sha256": "9b1368a07985ce4afed3518fe11ac5e13f3da8354c3941d282a885a0b7e307d5"
+    },
+    {
+      "file": "public/robustesse/data/factorial-checkpoint-main.json",
+      "bytes": 5893862,
+      "sha256": "e4ead7fbcb7d53463f08aedf01107d92b22a7f333158f16138044ce3d981283c"
+    },
+    {
+      "file": "public/robustesse/data/factorial-checkpoint-validation.json",
+      "bytes": 1220479,
+      "sha256": "4cb8268039d64282c62c38cf1448768913d8041b895e14c833b1af30cc4aa6a9"
+    },
+    {
+      "file": "public/robustesse/data/factorial-checkpoint-size-sensitivity.json",
+      "bytes": 239136,
+      "sha256": "ca5ed62f5791278f32c9d23cf526f824d5ed73bce3d45ab8a86b0aeffe7b48a7"
+    },
+    {
+      "file": "public/robustesse/data/factorial-checkpoint-controls.json",
+      "bytes": 451914,
+      "sha256": "0c686d36055e2d2bd0125c5c7af28d9b150738d3e4ad0aa1cf284c5d206e53f2"
+    },
+    {
+      "file": "public/robustesse/data/factorial-checkpoint-counterexample-validation.json",
+      "bytes": 55667,
+      "sha256": "993bd9b6bc3d29ecd971c39594a39521a5a35b8c13503956c6cc7c74f69ed442"
+    },
+    {
+      "file": "public/robustesse/data/factorial-checkpoint-diversity-validation.json",
+      "bytes": 218892,
+      "sha256": "9e2e5468a70b1aebb83f8191193ea02f6fe12ff16c83272fd4591d993ca5eaa0"
+    }
+  ]
+}

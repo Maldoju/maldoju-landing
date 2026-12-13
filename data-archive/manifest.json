@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "path": "public/robustesse/data/factorial-checkpoint-main.json",
+      "bytes": 5893862,
+      "sha256": "e4ead7fbcb7d53463f08aedf01107d92b22a7f333158f16138044ce3d981283c",
+      "parts": [
+        "data-archive/factorial-checkpoint-main.json.gz.part01",
+        "data-archive/factorial-checkpoint-main.json.gz.part02",
+        "data-archive/factorial-checkpoint-main.json.gz.part03",
+        "data-archive/factorial-checkpoint-main.json.gz.part04"
+      ]
+    },
+    {
+      "path": "public/robustesse/data/factorial-checkpoint-validation.json",
+      "bytes": 1220479,
+      "sha256": "4cb8268039d64282c62c38cf1448768913d8041b895e14c833b1af30cc4aa6a9",
+      "parts": [
+        "data-archive/factorial-checkpoint-validation.json.gz.part01"
+      ]
+    },
+    {
+      "path": "public/robustesse/data/factorial-results.json",
+      "bytes": 917985,
+      "sha256": "7e079a357f4605875ba4e80d5589a7deced09acde5d25b8caf39ae21c6a9a2dc",
+      "parts": [
+        "data-archive/factorial-results.json.gz.part01"
+      ]
+    },
+    {
+      "path": "public/robustesse/data/factorial-raw.csv",
+      "bytes": 2401027,
+      "sha256": "9b1368a07985ce4afed3518fe11ac5e13f3da8354c3941d282a885a0b7e307d5",
+      "parts": [
+        "data-archive/factorial-raw.csv.gz.part01",
+        "data-archive/factorial-raw.csv.gz.part02",
+        "data-archive/factorial-raw.csv.gz.part03"
+      ]
+    }
+  ]
+}
